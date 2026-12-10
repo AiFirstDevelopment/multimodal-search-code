@@ -1,0 +1,4 @@
+$ uv run ingest.py
+
+collection 'pages': 40 points
+one point: {'page': 200, 'image_key': 'pages/n200.jpg', 'document': 'Apollo Operations Handbook, Lunar Module, Volume I', 'section': 'Guidance, Navigation, and Control', 'grid': [31, 24], 'first_cell': 4}

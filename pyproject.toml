@@ -7,6 +7,7 @@ dependencies = [
     "anthropic",
     "numpy",
     "pillow",
+    "qdrant-client",
     "torch",
     "transformers",
 ]

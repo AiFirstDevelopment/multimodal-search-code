@@ -1,0 +1,6 @@
+$ uv run search.py "Which relay handles a manual start of the descent engine?" --from 190 --to 210
+
+query: Which relay handles a manual start of the descent engine?  (pages 190 to 210)
+  page 196  0.5289
+  page 200  0.5132
+  page 201  0.5046
