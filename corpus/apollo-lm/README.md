@@ -1,0 +1,17 @@
+# The corpus: 40 pages of the Apollo LM handbook
+
+**Source.** *Apollo Operations Handbook, Lunar Module, LM 6 and Subsequent, Volume I: Subsystems Data*
+(LMA790-3-LM, 15 September 1969), prepared under the direction of the National Aeronautics and Space
+Administration, as scanned by the Internet Archive:
+[archive.org/details/apollo-operations-handbook-lunar-module-vol-1-sep-69](https://archive.org/details/apollo-operations-handbook-lunar-module-vol-1-sep-69).
+
+**Status.** A NASA document, in the public domain in the United States. The pages chosen show no insignia, logo or
+credit line.
+
+| file | what |
+|---|---|
+| `pages/n<NNN>.jpg` | 40 page images, `NNN` the archive's page index (counted from 0), 1,200 pixels wide, grey |
+| `pages.json` | each page's index, kind (`diagram`, `table` or `text`), caption and image path |
+| `ocr.json` | the Internet Archive's own OCR text of each page (Tesseract), used in chapters 1 and 2 |
+
+A page's id in this code is its archive index: page 200 is `pages/n200.jpg`, printed in the handbook as page 2.2-147.

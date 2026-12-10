@@ -1,0 +1,11 @@
+{
+ "cap_dollars": 5.0,
+ "runs": [
+  {
+   "run": "ch01-ask-text",
+   "dollars": 0.0197,
+   "date": "2026-12-10"
+  }
+ ],
+ "total_dollars": 0.0197
+}
