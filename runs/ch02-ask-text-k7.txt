@@ -1,0 +1,18 @@
+$ uv run ask_text.py "Which relay handles a manual start of the descent engine?" --all
+
+question: Which relay handles a manual start of the descent engine?
+searching the OCR text of 40 pages
+
+step 1: search(query='manual start of descent engine relay')
+step 1: search(query='DES ENG START pushbutton relay')
+step 2: search(query='DECA manual engine on relay descent engine command')
+
+I couldn't find a relay named for a manual descent engine start in the pages I searched, so I can't tell you which one it is.
+
+The handbook does describe how a manual start works. The engine must first be armed with the ENG ARM switch set to DES. [p196] The astronauts can then command the engine on or off with the engine START pushbutton (panel 5) and the stop pushbuttons. [p196] Engine-on commands go to the descent engine control assembly (DECA) through the S&C control assemblies. [p196] When the DECA gets the engine arm and start discretes from those assemblies, it commands the descent engine on. [p196]
+
+The schematic of the descent engine control (figure 2.2-40) shows manual and automatic on/off paths, but its extracted text is too garbled for me to read a relay name from it. [p200]
+
+If you can tell me which relay or figure you have in mind, I can search for it directly.
+
+3 model calls, 3 tool calls, 4.7 s, cost $0.0484

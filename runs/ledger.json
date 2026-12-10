@@ -5,7 +5,12 @@
    "run": "ch01-ask-text",
    "dollars": 0.0197,
    "date": "2026-12-10"
+  },
+  {
+   "run": "ch02-ask-text-k7",
+   "dollars": 0.0484,
+   "date": "2026-12-10"
   }
  ],
- "total_dollars": 0.0197
+ "total_dollars": 0.0681
 }

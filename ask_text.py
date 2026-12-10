@@ -1,6 +1,7 @@
-"""Chapter 1: a simple agentic search over the handbook's text pages.
+"""Chapters 1 and 2: an agentic search over the handbook's OCR text.
 
-uv run ask_text.py "<question>"
+uv run ask_text.py "<question>"          the three pages of running text (chapter 1)
+uv run ask_text.py "<question>" --all    all 40 pages, diagrams and tables too (chapter 2)
 """
 import sys
 import time
@@ -16,9 +17,12 @@ SYSTEM = (
 )
 
 question = sys.argv[1]
-docs = ocr_text(kinds=("text",))  # the three pages of running text
+if "--all" in sys.argv:
+    docs = ocr_text()  # every page, as the OCR read it
+else:
+    docs = ocr_text(kinds=("text",))  # the three pages of running text
 print(f"question: {question}")
-print(f"searching {len(docs)} pages of text\n")
+print(f"searching the OCR text of {len(docs)} pages\n")
 
 start = time.time()
 answer, messages, used = agent.run(question, SYSTEM, [SEARCH_TOOL], {"search": make_search(docs)})
