@@ -1,17 +1,18 @@
-"""Chapters 5 to 7: embed every page image and store it in the vector database.
+"""Chapters 5 to 7 and 11: embed every page image and store it in the vector database.
 
 uv run ingest.py [--device mps|cuda|cpu] [--batch 4]
 """
 import argparse
 import time
 
+import numpy as np
 from qdrant_client import models
 
 from mmsearch import store
 from mmsearch.corpus import catalogue
 from mmsearch.model import Embedder
 from mmsearch.pages import load_image
-from mmsearch.vectors import mean_vector
+from mmsearch.vectors import mean_vector, pool_grid
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--device", help="mps, cuda or cpu (default: the best one there is)")
@@ -35,7 +36,16 @@ for i in range(0, len(entries), a.batch):
     client.upsert(store.COLLECTION, [
         models.PointStruct(
             id=e["n"],
-            vector={"pooled": mean_vector(pv.cells).tolist(), "cells": pv.vectors.tolist()},
+            vector={
+                "pooled": mean_vector(pv.cells).tolist(),
+                "cells": pv.vectors.tolist(),
+                # the prompt's vectors, with the cells averaged 2 x 2
+                "cells_small": np.vstack([
+                    pv.vectors[:pv.first_cell],
+                    pool_grid(pv.cells, pv.rows, pv.cols),
+                    pv.vectors[pv.first_cell + pv.rows * pv.cols:],
+                ]).tolist(),
+            },
             payload=store.payload(e, pv.rows, pv.cols, pv.first_cell),
         )
         for e, pv in zip(batch, vectors)

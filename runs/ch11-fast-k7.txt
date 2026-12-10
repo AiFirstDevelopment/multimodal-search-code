@@ -1,0 +1,11 @@
+$ uv run fast.py "Which relay handles a manual start of the descent engine?"
+
+question: Which relay handles a manual start of the descent engine?
+
+search                                            time   top 5 pages
+1. MaxSim over all 755 vectors per page        5.64 ms   200  597  201  591  184
+2. MaxSim over 2 x 2 averages (203 per page)   2.77 ms   597  591  200  201  340
+3. two passes: 1 vector, then MaxSim on 10     5.91 ms   200  597  201  591  184
+4. MaxSim on 1-byte numbers (numpy)           36.07 ms   200  597  201  591  184
+
+storage for 40 pages: 15.5 MB as 4-byte numbers, 3.9 MB as 1-byte numbers, 4.2 MB as 2 x 2 averages

@@ -21,9 +21,10 @@ def open_db() -> QdrantClient:
 
 
 def create_collection(client: QdrantClient):
-    """One point per page, with two named vectors:
-    "pooled": the page's average vector (one vector);
-    "cells":  every vector the model made for the page (many vectors), scored by MaxSim.
+    """One point per page, with three named vectors:
+    "pooled":      the page's average vector (one vector);
+    "cells":       every vector the model made for the page (many vectors), scored by MaxSim;
+    "cells_small": the cells averaged 2 x 2 (a quarter as many vectors), scored by MaxSim (chapter 11).
     """
     if client.collection_exists(COLLECTION):
         client.delete_collection(COLLECTION)
@@ -32,6 +33,11 @@ def create_collection(client: QdrantClient):
         vectors_config={
             "pooled": models.VectorParams(size=128, distance=models.Distance.COSINE),
             "cells": models.VectorParams(
+                size=128, distance=models.Distance.COSINE,
+                multivector_config=models.MultiVectorConfig(comparator=models.MultiVectorComparator.MAX_SIM),
+                hnsw_config=models.HnswConfigDiff(m=0),  # no search index: only "pooled" is indexed
+            ),
+            "cells_small": models.VectorParams(
                 size=128, distance=models.Distance.COSINE,
                 multivector_config=models.MultiVectorConfig(comparator=models.MultiVectorComparator.MAX_SIM),
                 hnsw_config=models.HnswConfigDiff(m=0),  # no search index: only "pooled" is indexed
@@ -76,10 +82,21 @@ def search_pooled(client: QdrantClient, vector, top_k=5, from_page=None, to_page
     return [(p.payload["page"], p.score) for p in res.points]
 
 
-def search_cells(client: QdrantClient, vectors, top_k=5, from_page=None, to_page=None):
+def search_cells(client: QdrantClient, vectors, top_k=5, from_page=None, to_page=None, using="cells"):
     """Pages scored by MaxSim between the query's vectors and the page's vectors, best first."""
     res = client.query_points(
-        COLLECTION, query=[list(map(float, v)) for v in vectors], using="cells", limit=top_k,
+        COLLECTION, query=[list(map(float, v)) for v in vectors], using=using, limit=top_k,
         query_filter=page_filter(from_page, to_page), with_payload=True,
+    )
+    return [(p.payload["page"], p.score) for p in res.points]
+
+
+def search_two_pass(client: QdrantClient, vectors, mean, top_k=5, first_pass=10):
+    """A cheap first pass (one vector per page, cosine) keeps `first_pass` pages;
+    an exact second pass (MaxSim over every vector) ranks only those."""
+    res = client.query_points(
+        COLLECTION,
+        prefetch=models.Prefetch(query=list(map(float, mean)), using="pooled", limit=first_pass),
+        query=[list(map(float, v)) for v in vectors], using="cells", limit=top_k, with_payload=True,
     )
     return [(p.payload["page"], p.score) for p in res.points]
