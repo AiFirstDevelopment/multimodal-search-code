@@ -7,8 +7,9 @@ CORPUS = ROOT / "corpus" / "apollo-lm"
 
 
 def catalogue() -> list[dict]:
-    """Each page's id (n), kind, caption and image path."""
-    return json.loads((CORPUS / "pages.json").read_text())
+    """Each image's id (n), kind, caption and image path: the 40 handbook pages, then (chapter 12) a chart and a
+    slide made from the handbook's tables."""
+    return json.loads((CORPUS / "pages.json").read_text()) + json.loads((CORPUS / "other" / "images.json").read_text())
 
 
 def ocr_text(kinds: tuple[str, ...] = ("text", "table", "diagram")) -> dict[str, str]:

@@ -1,0 +1,15 @@
+$ uv run ask.py "How much thrust does the descent engine give at full throttle, and how does that compare with the ascent engine?"
+
+question: How much thrust does the descent engine give at full throttle, and how does that compare with the ascent engine?
+
+step 1: search(query='descent engine thrust full throttle lb compared ascent engine thrust')
+         page 1001 (18.77), page 1002 (18.40), page 386 (15.81)
+
+At full throttle the descent engine produces 9,870 pounds of thrust. [p1001] The ascent engine produces 3,500 pounds. [p1001] So the descent engine at full throttle gives about 2.8 times the ascent engine's thrust, which is a difference of 6,370 pounds. That ratio and difference are my own arithmetic from the two figures.
+
+The descent engine is throttleable, from 1,050 to 9,870 pounds. [p1002] The ascent engine has a fixed thrust of 3,500 pounds. [p1002] The ascent propulsion performance table also lists the ascent engine's thrust as 3,500 pounds. [p386]
+
+2 model calls, 1 tool call, pages seen [386, 1001, 1002], 10.6 s, cost $0.0167
+check: failed
+  cites no page: So the descent engine at full throttle gives about 2.8 times the ascent engine's thrust, which is a difference of 6,370 pounds.
+  cites no page: That ratio and difference are my own arithmetic from the two figures.

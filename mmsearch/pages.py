@@ -5,19 +5,20 @@ import numpy as np
 from PIL import Image
 
 from .corpus import CORPUS, ROOT, catalogue
+from . import storage
 from .model import PageVectors
 
 CACHE = ROOT / "data" / "embeddings"
 
 
 def load_image(page: int) -> Image.Image:
-    return Image.open(CORPUS / "pages" / f"n{page:03d}.jpg").convert("RGB")
+    return Image.open(CORPUS / storage.key_for(page)).convert("RGB")
 
 
 def embed_corpus(embedder, batch_size: int = 4) -> dict[int, PageVectors]:
     """Every page's vectors, from data/embeddings/ if already there, else from the model."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    pages = [p["n"] for p in catalogue()]
+    pages = [p["n"] for p in catalogue() if p["n"] < 1000]  # the handbook pages
     todo = [p for p in pages if not (CACHE / f"n{p:03d}.npz").exists()]
     for i in range(0, len(todo), batch_size):
         chunk = todo[i:i + batch_size]

@@ -58,8 +58,9 @@ def payload(entry: dict, rows: int, cols: int, first_cell: int) -> dict:
     """What is stored next to a page's vectors (Qdrant calls it the payload)."""
     return {
         "page": entry["n"],
-        "image_key": f"pages/n{entry['n']:03d}.jpg",  # where the page image is kept in storage
-        "document": DOCUMENT,
+        "image_key": entry["image"],  # where the image is kept in storage
+        "kind": entry["kind"],        # diagram, table, text; chart or slide (chapter 12)
+        "document": entry.get("document", DOCUMENT),
         "section": section_of(entry["caption"]),
         "grid": [rows, cols],          # the page's cells: rows x cols
         "first_cell": first_cell,      # vectors first_cell ... first_cell + rows*cols - 1 are the cells, row by row

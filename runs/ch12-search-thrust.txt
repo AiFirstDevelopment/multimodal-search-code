@@ -1,0 +1,8 @@
+$ uv run search.py "descent engine thrust at full throttle"
+
+query: descent engine thrust at full throttle
+  page 1001  15.4177
+  page 366  14.8552
+  page 1002  14.7245
+  page 184  13.4154
+  page 365  13.4035

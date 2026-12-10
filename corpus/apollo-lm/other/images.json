@@ -1,0 +1,16 @@
+[
+  {
+    "n": 1001,
+    "kind": "chart",
+    "caption": "Lunar Module engine thrust (pounds)",
+    "image": "other/chart.png",
+    "document": "Made for this book from the handbook's tables"
+  },
+  {
+    "n": 1002,
+    "kind": "slide",
+    "caption": "The Lunar Module's two engines",
+    "image": "other/slide.png",
+    "document": "Made for this book from the handbook's tables"
+  }
+]

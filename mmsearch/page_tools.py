@@ -6,7 +6,8 @@ from . import storage, store
 SEARCH_TOOL = {
     "name": "search",
     "description": (
-        "Search the handbook's page images. The query's words are matched against every part of every page, "
+        "Search the handbook's page images (and a chart and a slide made from its tables). "
+        "The query's words are matched against every part of every page, "
         "so name what would be printed or drawn on the page: labels, part names, numbers. "
         "Returns the 3 best pages, best first, each as 'Page N:' followed by the page image. "
         "Optionally limit the search to a range of pages."
@@ -36,7 +37,8 @@ READ_PAGE_TOOL = {
 def image_block(key: str) -> dict:
     """An image as a content block Claude can read."""
     data = base64.standard_b64encode(storage.fetch(key)).decode()
-    return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
+    media_type = "image/png" if key.endswith(".png") else "image/jpeg"
+    return {"type": "image", "source": {"type": "base64", "media_type": media_type, "data": data}}
 
 
 class PageTools:
