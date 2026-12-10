@@ -53,7 +53,7 @@ class Embedder:
         for i in range(len(images)):
             keep = batch["attention_mask"][i].bool()          # drop padding
             ids = batch["input_ids"][i][keep].cpu().numpy()
-            vectors = out[i][keep].float().cpu().numpy()
+            vectors = unit_length(out[i][keep].float().cpu().numpy())
             is_cell = ids == self.image_token_id
             _, h, w = batch["image_grid_thw"][i].tolist()     # the grid in 14-pixel squares
             rows, cols = h // 2, w // 2                       # 2 x 2 squares are merged into one cell
@@ -68,4 +68,11 @@ class Embedder:
             out = self.model(**batch).embeddings[0]
         keep = batch["attention_mask"][0].bool()
         tokens = self.processor.tokenizer.convert_ids_to_tokens(batch["input_ids"][0][keep].cpu().tolist())
-        return out[keep].float().cpu().numpy(), tokens
+        tokens = [t.replace("Ġ", "").replace("Ċ", "\\n") for t in tokens]  # the tokenizer's marks for space and newline
+        return unit_length(out[keep].float().cpu().numpy()), tokens
+
+
+def unit_length(vectors: np.ndarray) -> np.ndarray:
+    """Scale each vector to length exactly 1. The model's half-size numbers leave them a little off,
+    and Qdrant's cosine scales them anyway; doing it here keeps our numpy scores equal to Qdrant's."""
+    return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)

@@ -21,14 +21,24 @@ def open_db() -> QdrantClient:
 
 
 def create_collection(client: QdrantClient):
-    """One point per page, with one named vector: "pooled", the page's average vector."""
+    """One point per page, with two named vectors:
+    "pooled": the page's average vector (one vector);
+    "cells":  every vector the model made for the page (many vectors), scored by MaxSim.
+    """
     if client.collection_exists(COLLECTION):
         client.delete_collection(COLLECTION)
     client.create_collection(
         COLLECTION,
-        vectors_config={"pooled": models.VectorParams(size=128, distance=models.Distance.COSINE)},
+        vectors_config={
+            "pooled": models.VectorParams(size=128, distance=models.Distance.COSINE),
+            "cells": models.VectorParams(
+                size=128, distance=models.Distance.COSINE,
+                multivector_config=models.MultiVectorConfig(comparator=models.MultiVectorComparator.MAX_SIM),
+                hnsw_config=models.HnswConfigDiff(m=0),  # no search index: only "pooled" is indexed
+            ),
+        },
     )
-    # An index on the page number, for filtered search (a page range).
+    # An index on the page number makes filtered search fast on a Qdrant server. Local mode filters without it.
     client.create_payload_index(COLLECTION, "page", models.PayloadSchemaType.INTEGER)
 
 
@@ -61,6 +71,15 @@ def search_pooled(client: QdrantClient, vector, top_k=5, from_page=None, to_page
     """Pages whose average vector is closest to the query vector (cosine), best first."""
     res = client.query_points(
         COLLECTION, query=list(map(float, vector)), using="pooled", limit=top_k,
+        query_filter=page_filter(from_page, to_page), with_payload=True,
+    )
+    return [(p.payload["page"], p.score) for p in res.points]
+
+
+def search_cells(client: QdrantClient, vectors, top_k=5, from_page=None, to_page=None):
+    """Pages scored by MaxSim between the query's vectors and the page's vectors, best first."""
+    res = client.query_points(
+        COLLECTION, query=[list(map(float, v)) for v in vectors], using="cells", limit=top_k,
         query_filter=page_filter(from_page, to_page), with_payload=True,
     )
     return [(p.payload["page"], p.score) for p in res.points]

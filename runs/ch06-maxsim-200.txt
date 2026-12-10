@@ -1,0 +1,34 @@
+$ uv run maxsim.py "Which relay handles a manual start of the descent engine?" 200
+
+question: Which relay handles a manual start of the descent engine?
+24 query vectors x 755 page vectors = 18,120 cosines
+
+token          best cosine   where
+Query               0.9933   a prompt token
+:                   0.9950   a prompt token
+Which               0.4427   a prompt token
+relay               0.6502   cell row 16, column 7
+handles             0.6434   cell row 16, column 7
+a                   0.6339   cell row 16, column 7
+manual              0.8470   cell row 14, column 13
+start               0.5807   cell row 9, column 6
+of                  0.5983   cell row 8, column 10
+the                 0.6095   cell row 8, column 10
+descent             0.7261   cell row 27, column 9
+engine              0.7898   cell row 5, column 2
+?                   0.8092   cell row 8, column 18
+<|endoftext|>       0.7911   cell row 8, column 18
+<|endoftext|>       0.7876   cell row 6, column 1
+<|endoftext|>       0.8051   cell row 6, column 1
+<|endoftext|>       0.8093   cell row 8, column 18
+<|endoftext|>       0.7973   cell row 8, column 18
+<|endoftext|>       0.6407   cell row 8, column 18
+<|endoftext|>       0.6148   cell row 8, column 18
+<|endoftext|>       0.7096   cell row 8, column 18
+<|endoftext|>       0.7979   cell row 6, column 1
+<|endoftext|>       0.8142   cell row 6, column 1
+\n                  0.8149   cell row 6, column 1
+sum                17.7013   <- MaxSim for page 200
+
+numpy MaxSim : 17.7013
+Qdrant score : 17.7013

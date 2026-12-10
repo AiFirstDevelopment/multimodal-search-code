@@ -1,0 +1,14 @@
+$ uv run ingest.py
+
+  embedded 4 of 40 pages
+  embedded 8 of 40 pages
+  embedded 12 of 40 pages
+  embedded 16 of 40 pages
+  embedded 20 of 40 pages
+  embedded 24 of 40 pages
+  embedded 28 of 40 pages
+  embedded 32 of 40 pages
+  embedded 36 of 40 pages
+  embedded 40 of 40 pages
+collection 'pages': 40 points
+one point: {'page': 200, 'image_key': 'pages/n200.jpg', 'document': 'Apollo Operations Handbook, Lunar Module, Volume I', 'section': 'Guidance, Navigation, and Control', 'grid': [31, 24], 'first_cell': 4}

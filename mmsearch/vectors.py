@@ -11,3 +11,11 @@ def mean_vector(vectors: np.ndarray) -> np.ndarray:
     """One vector standing for many: their average, scaled back to length 1."""
     m = vectors.mean(axis=0)
     return m / np.linalg.norm(m)
+
+
+def maxsim(query: np.ndarray, page: np.ndarray) -> float:
+    """MaxSim: for each query vector, its best cosine against any of the page's vectors, then the sum.
+
+    All vectors have length 1, so a dot product is their cosine.
+    """
+    return float((query @ page.T).max(axis=1).sum())
