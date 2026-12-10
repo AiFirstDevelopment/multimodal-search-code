@@ -1,5 +1,6 @@
 """Chapter 8 on: ask a question; an agent searches the page images and answers.
 Chapter 9: then the page it cites opens, with the matching cells boxed.
+Chapter 10: the answer is checked in code first.
 
 uv run ask.py "<question>"
 """
@@ -11,7 +12,7 @@ from pathlib import Path
 
 import numpy as np
 
-from mmsearch import agent, highlight, store
+from mmsearch import agent, check, highlight, store
 from mmsearch.model import Embedder, PageVectors
 from mmsearch.page_tools import READ_PAGE_TOOL, SEARCH_TOOL, PageTools
 from mmsearch.pages import load_image
@@ -37,9 +38,18 @@ print(f"\n{answer}\n")
 print(f"{agent.calls(used)}, pages seen {sorted(tools.seen)}, "
       f"{time.time() - start:.1f} s, cost ${agent.cost(used):.4f}")
 
+# The check: every sentence cites a page that the agent's own tool calls returned.
+problems = check.check(answer, tools.seen)
+if problems:
+    print("check: failed")
+    for sentence, reason in problems:
+        print(f"  {reason}: {sentence}")
+else:
+    print(f"check: passed (every sentence cites a page the agent's tools returned)")
+
 # Showing where: on the first page the answer cites, the cells that best match the words to look for.
 pages = highlight.cited_pages(answer)
-if pages and look_for:
+if pages and look_for and not problems:
     page = pages[0]
     point = client.retrieve(store.COLLECTION, [page], with_vectors=["cells"])[0]
     pv = PageVectors(np.array(point.vector["cells"]), point.payload["first_cell"], *point.payload["grid"])

@@ -1,0 +1,16 @@
+$ uv run ask.py "In the functional diagram that lists landing gear deployment, what feeds relay contact K1, and how heavy is each such unit?"
+
+question: In the functional diagram that lists landing gear deployment, what feeds relay contact K1, and how heavy is each such unit?
+
+step 1: search(query='landing gear deployment functional diagram relay contact K1')
+         page 591 (17.15), page 597 (14.07), page 200 (13.41)
+step 2: search(query='ED battery weight pounds each explosive devices battery')
+         page 609 (15.51), page 591 (12.76), page 376 (11.78)
+
+In the Explosive Devices Subsystem overall functional diagram, which lists landing gear deployment, relay contact K1 is fed by the ED battery. In that diagram it is labeled "ED BATTERY A (LOCATED IN ASCENT STAGE)". The diagram shows K1 between that battery and the ED 28-VDC bus that feeds the relay contacts. [p591]
+
+The performance and design data table gives each battery's filled weight as 3.50 pounds. [p609]
+
+3 model calls, 2 tool calls, pages seen [200, 376, 591, 597, 609], 10.2 s, cost $0.0524
+check: passed (every sentence cites a page the agent's tools returned)
+page 591, looking for 'ED BATTERY A (LOCATED IN ASCENT STAGE)': out/answer_p591.png, out/answer_p591_zoom.png

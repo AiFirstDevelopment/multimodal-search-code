@@ -40,7 +40,17 @@
    "run": "ch09-ask-k7",
    "dollars": 0.0192,
    "date": "2026-12-10"
+  },
+  {
+   "run": "ch10-ask-k7",
+   "dollars": 0.0342,
+   "date": "2026-12-10"
+  },
+  {
+   "run": "ch10-ask-k1",
+   "dollars": 0.0524,
+   "date": "2026-12-10"
   }
  ],
- "total_dollars": 0.2305
+ "total_dollars": 0.3171
 }
