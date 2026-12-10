@@ -7,14 +7,17 @@ import sys
 import numpy as np
 
 from mmsearch import store
-from mmsearch.model import Embedder
-from mmsearch.pages import embed_corpus
+from mmsearch.model import Embedder, PageVectors
 from mmsearch.vectors import maxsim
 
 question, page = sys.argv[1], int(sys.argv[2])
 embedder = Embedder()
-pv = embed_corpus(embedder)[page]
 q, tokens = embedder.embed_query(question)
+client = store.open_db()
+# The page's vectors and payload, as stored by ingest.py.
+point = client.retrieve(store.COLLECTION, [page], with_vectors=["cells"])[0]
+rows, cols = point.payload["grid"]
+pv = PageVectors(np.array(point.vector["cells"]), point.payload["first_cell"], rows, cols)
 
 # Every query vector against every page vector: a table of cosines.
 sims = q @ pv.vectors.T  # (query tokens, page vectors)
@@ -33,6 +36,6 @@ for token, row in zip(tokens, sims):
 print(f"{'sum':<14}{sims.max(axis=1).sum():>12.4f}   <- MaxSim for page {page}\n")
 
 print(f"numpy MaxSim : {maxsim(q, pv.vectors):.4f}")
-for p, score in store.search_cells(store.open_db(), q, top_k=40):
+for p, score in store.search_cells(client, q, top_k=40):
     if p == page:
         print(f"Qdrant score : {score:.4f}")

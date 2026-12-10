@@ -1,32 +1,48 @@
-"""Chapters 5 and 6: put every page into the vector database.
+"""Chapters 5 to 7: embed every page image and store it in the vector database.
 
-uv run ingest.py
+uv run ingest.py [--device mps|cuda|cpu] [--batch 4]
 """
+import argparse
+import time
+
 from qdrant_client import models
 
 from mmsearch import store
 from mmsearch.corpus import catalogue
 from mmsearch.model import Embedder
-from mmsearch.pages import embed_corpus
+from mmsearch.pages import load_image
 from mmsearch.vectors import mean_vector
 
-pages = embed_corpus(Embedder())
+ap = argparse.ArgumentParser()
+ap.add_argument("--device", help="mps, cuda or cpu (default: the best one there is)")
+ap.add_argument("--batch", type=int, default=4, help="pages embedded at a time")
+a = ap.parse_args()
+
+start = time.time()
+embedder = Embedder(a.device)
+print(f"model {embedder.model.config.name_or_path} on {embedder.device}, loaded in {time.time() - start:.1f} s")
+
 client = store.open_db()
 store.create_collection(client)
 
-points = []
-for entry in catalogue():
-    pv = pages[entry["n"]]
-    points.append(models.PointStruct(
-        id=entry["n"],  # the point's id is the page id
-        vector={
-            "pooled": mean_vector(pv.cells).tolist(),  # one vector: the average of the cells
-            "cells": pv.vectors.tolist(),               # all 755 vectors, for MaxSim
-        },
-        payload=store.payload(entry, pv.rows, pv.cols, pv.first_cell),
-    ))
-client.upsert(store.COLLECTION, points)
+entries = catalogue()
+start = time.time()
+for i in range(0, len(entries), a.batch):
+    batch = entries[i:i + a.batch]
+    # The model: page images in, one PageVectors per page out.
+    vectors = embedder.embed_pages([load_image(e["n"]) for e in batch])
+    # The database: one point per page, its id the page id.
+    client.upsert(store.COLLECTION, [
+        models.PointStruct(
+            id=e["n"],
+            vector={"pooled": mean_vector(pv.cells).tolist(), "cells": pv.vectors.tolist()},
+            payload=store.payload(e, pv.rows, pv.cols, pv.first_cell),
+        )
+        for e, pv in zip(batch, vectors)
+    ])
+    print(f"  pages {i + 1}-{i + len(batch)} of {len(entries)}  ({time.time() - start:.0f} s)")
 
+seconds = time.time() - start
 info = client.get_collection(store.COLLECTION)
-print(f"collection {store.COLLECTION!r}: {info.points_count} points")
-print("one point:", client.retrieve(store.COLLECTION, [200])[0].payload)
+print(f"\n{info.points_count} pages stored in {seconds:.0f} s ({seconds / len(entries):.1f} s a page)")
+print("page 200's payload:", client.retrieve(store.COLLECTION, [200])[0].payload)
