@@ -1,0 +1,12 @@
+$ uv run similar.py "Which relay handles a manual start of the descent engine?"
+
+question: Which relay handles a manual start of the descent engine?
+
+top 5 pages by cosine similarity:
+  page 591  0.5683
+  page 597  0.5575
+  page 196  0.5289
+  page 200  0.5132
+  page 184  0.5051
+
+page 200 is ranked 4 of 40

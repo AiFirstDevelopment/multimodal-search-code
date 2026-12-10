@@ -7,14 +7,13 @@ import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
 
-from mmsearch.corpus import CORPUS
 from mmsearch.grid import draw_grid
 from mmsearch.model import Embedder
+from mmsearch.pages import load_image
 
 page = int(sys.argv[1])
-image = Image.open(CORPUS / "pages" / f"n{page:03d}.jpg").convert("RGB")
+image = load_image(page)
 print(f"page {page}: {image.width} x {image.height} pixels")
 
 start = time.time()
