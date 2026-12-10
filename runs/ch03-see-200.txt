@@ -1,0 +1,17 @@
+$ uv run see.py 200
+
+page 200: 1200 x 1533 pixels
+model loaded on mps in 3.6 s
+
+processor output:
+  pixel_values   [1, 2976, 1176]  (one row of numbers per 14 x 14 square)
+  image_grid_thw [1, 62, 48]  (62 x 48 squares = 868 x 672 pixels)
+  input_ids      [1, 755]  (the prompt: one placeholder token per cell, plus a few words)
+
+model output (3.1 s):
+  755 vectors of 128 numbers
+  744 cells (31 rows x 24 columns) + 11 prompt tokens
+  the first cell's vector starts [ 0.157 -0.117 -0.01   0.034  0.109  0.044] ...
+  its length is 1.001
+
+the page with its grid: out/p200_grid.png
