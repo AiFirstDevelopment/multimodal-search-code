@@ -1,9 +1,14 @@
 """The vector database: Qdrant, running inside Python (local mode), no server needed."""
+import hashlib
+import os
 import re
 
+import numpy as np
 from qdrant_client import QdrantClient, models
 
-from .corpus import ROOT
+from .corpus import CORPUS, ROOT
+from .model import MODEL_ID, PageVectors
+from .vectors import mean_vector, pool_grid
 
 COLLECTION = "pages"
 DOCUMENT = "Apollo Operations Handbook, Lunar Module, Volume I"
@@ -16,8 +21,16 @@ SECTIONS = {
 
 
 def open_db() -> QdrantClient:
-    """A Qdrant database kept in the folder data/qdrant."""
+    """A Qdrant database kept in the folder data/qdrant, or, if QDRANT_URL is set, a Qdrant server
+    (your own, or Qdrant Cloud with QDRANT_API_KEY). The rest of the code is the same either way."""
+    if os.environ.get("QDRANT_URL"):
+        return QdrantClient(url=os.environ["QDRANT_URL"], api_key=os.environ.get("QDRANT_API_KEY"))
     return QdrantClient(path=str(ROOT / "data" / "qdrant"))
+
+
+def image_hash(key: str) -> str:
+    """A fingerprint of an image file: it changes when the image changes."""
+    return hashlib.sha256((CORPUS / key).read_bytes()).hexdigest()
 
 
 def create_collection(client: QdrantClient):
@@ -44,8 +57,9 @@ def create_collection(client: QdrantClient):
             ),
         },
     )
-    # An index on the page number makes filtered search fast on a Qdrant server. Local mode filters without it.
-    client.create_payload_index(COLLECTION, "page", models.PayloadSchemaType.INTEGER)
+    # On a Qdrant server, an index on the page number makes a page-range filter fast. Local mode has no indexes.
+    if os.environ.get("QDRANT_URL"):
+        client.create_payload_index(COLLECTION, "page", models.PayloadSchemaType.INTEGER)
 
 
 def section_of(caption: str) -> str:
@@ -64,6 +78,8 @@ def payload(entry: dict, rows: int, cols: int, first_cell: int) -> dict:
         "section": section_of(entry["caption"]),
         "grid": [rows, cols],          # the page's cells: rows x cols
         "first_cell": first_cell,      # vectors first_cell ... first_cell + rows*cols - 1 are the cells, row by row
+        "model": MODEL_ID,             # vectors from different models can't be compared (chapter 14)
+        "image_sha256": image_hash(entry["image"]),  # to re-embed only images that changed (chapter 14)
     }
 
 
@@ -101,3 +117,21 @@ def search_two_pass(client: QdrantClient, vectors, mean, top_k=5, first_pass=10)
         query=[list(map(float, v)) for v in vectors], using="cells", limit=top_k, with_payload=True,
     )
     return [(p.payload["page"], p.score) for p in res.points]
+
+
+def point(entry: dict, pv: PageVectors) -> models.PointStruct:
+    """One page as Qdrant stores it: its id (the page id), its three named vectors and its payload."""
+    return models.PointStruct(
+        id=entry["n"],
+        vector={
+            "pooled": mean_vector(pv.cells).tolist(),
+            "cells": pv.vectors.tolist(),
+            # the prompt's vectors, with the cells averaged 2 x 2
+            "cells_small": np.vstack([
+                pv.vectors[:pv.first_cell],
+                pool_grid(pv.cells, pv.rows, pv.cols),
+                pv.vectors[pv.first_cell + pv.rows * pv.cols:],
+            ]).tolist(),
+        },
+        payload=payload(entry, pv.rows, pv.cols, pv.first_cell),
+    )

@@ -1,0 +1,4 @@
+$ uv run reindex.py
+
+42 images in the catalogue, 42 in the database: 0 to embed, 0 to delete
+done

@@ -1,0 +1,6 @@
+$ uv run python -c "from mmsearch import store; from qdrant_client import models; store.open_db().delete(store.COLLECTION, points_selector=models.PointIdsList(points=[1002])); print(\"deleted point 1002 (the slide)\")" && uv run reindex.py
+
+deleted point 1002 (the slide)
+42 images in the catalogue, 41 in the database: 1 to embed, 0 to delete
+  embedded 1002
+done

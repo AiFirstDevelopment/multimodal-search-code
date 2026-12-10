@@ -1,0 +1,17 @@
+$ uv run ingest.py
+
+model vidore/colqwen2-v1.0-hf on mps, loaded in 2.7 s
+  pages 1-4 of 42  (10 s)
+  pages 5-8 of 42  (20 s)
+  pages 9-12 of 42  (29 s)
+  pages 13-16 of 42  (39 s)
+  pages 17-20 of 42  (49 s)
+  pages 21-24 of 42  (59 s)
+  pages 25-28 of 42  (68 s)
+  pages 29-32 of 42  (78 s)
+  pages 33-36 of 42  (88 s)
+  pages 37-40 of 42  (97 s)
+  pages 41-42 of 42  (102 s)
+
+42 pages stored in 102 s (2.4 s a page)
+page 200's payload: {'page': 200, 'image_key': 'pages/n200.jpg', 'kind': 'diagram', 'document': 'Apollo Operations Handbook, Lunar Module, Volume I', 'section': 'Guidance, Navigation, and Control', 'grid': [31, 24], 'first_cell': 4, 'model': 'vidore/colqwen2-v1.0-hf', 'image_sha256': '59d2783f1739728e84307160f08f0a491e9ff16ca4287ce55ff2b3396d67bf66'}

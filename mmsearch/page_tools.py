@@ -1,7 +1,12 @@
 """The agent's tools for chapter 8 on: search the page images, and read one page."""
 import base64
+import json
+import time
 
 from . import storage, store
+from .corpus import ROOT
+
+QUERY_LOG = ROOT / "data" / "queries.jsonl"
 
 SEARCH_TOOL = {
     "name": "search",
@@ -49,8 +54,14 @@ class PageTools:
         self.seen: set[int] = set()
 
     def search(self, query: str, from_page: int | None = None, to_page: int | None = None) -> list[dict]:
+        start = time.time()
         vectors, _ = self.embedder.embed_query(query)  # one vector per token of the query
         hits = store.search_cells(self.client, vectors, self.top_k, from_page, to_page)
+        # Monitoring (chapter 14): one line per search, to watch speed and scores over time.
+        QUERY_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with QUERY_LOG.open("a") as log:
+            log.write(json.dumps({"time": round(start), "query": query, "ms": round((time.time() - start) * 1000),
+                                  "pages": [p for p, _ in hits], "scores": [round(s, 2) for _, s in hits]}) + "\n")
         # The scores are printed for us; Claude gets the pages in rank order, without scores.
         self.show("         " + ", ".join(f"page {p} ({score:.2f})" for p, score in hits))
         content = []
