@@ -57,7 +57,15 @@ Each chapter of the book has a git tag; `git checkout ch06` gives chapter 6's pr
 ## Using a Qdrant server
 
 Set `QDRANT_URL` (and `QDRANT_API_KEY` for Qdrant Cloud) and every script uses that server instead of `data/qdrant`.
-This path is written but has not been run against a server.
+With Docker Desktop running, a server on your own Mac is one command:
+
+```
+docker run -d --name mmsearch-qdrant -p 6333:6333 qdrant/qdrant
+export QDRANT_URL=http://localhost:6333
+uv run ingest.py
+```
+
+The searches then give the same pages and scores as local mode.
 
 ## Layout
 
