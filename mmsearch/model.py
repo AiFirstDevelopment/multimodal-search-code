@@ -4,6 +4,10 @@ from dataclasses import dataclass
 import numpy as np
 import torch
 from transformers import ColQwen2ForRetrieval, ColQwen2Processor
+from transformers.utils import logging
+
+logging.set_verbosity_error()  # keep the library's loading messages off the screen
+logging.disable_progress_bar()
 
 MODEL_ID = "vidore/colqwen2-v1.0-hf"
 

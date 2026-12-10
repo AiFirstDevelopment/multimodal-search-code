@@ -1,0 +1,13 @@
+$ uv run ask.py "Which relay handles a manual start of the descent engine?"
+
+question: Which relay handles a manual start of the descent engine?
+
+step 1: search(query='descent engine manual start relay')
+         page 597 (13.07), page 200 (12.82), page 184 (12.56)
+
+Page 200 shows K7 labeled "MANUAL DES ENG START".
+
+The relay is K7. In the Descent Engine Control Assembly schematic, K7 is labeled "MANUAL DES ENG START" [p200].
+
+2 model calls, 1 tool call, pages seen [184, 200, 597], 6.1 s, cost $0.0192
+page 200, looking for 'MANUAL DES ENG START (K7)': out/answer_p200.png, out/answer_p200_zoom.png
