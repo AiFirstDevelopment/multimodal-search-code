@@ -1,0 +1,779 @@
+{
+ "k7-start": {
+  "page images, MaxSim (this book)": [
+   200,
+   597,
+   201,
+   591,
+   1002
+  ],
+  "page images, one vector per page": [
+   591,
+   1002,
+   597,
+   196,
+   200
+  ],
+  "page images, two passes": [
+   200,
+   597,
+   201,
+   591,
+   1002
+  ],
+  "OCR text, keyword search": [
+   196,
+   366,
+   184,
+   348,
+   591
+  ],
+  "pages read into text, keyword search": [
+   591,
+   184,
+   200,
+   366,
+   196
+  ]
+ },
+ "k3-stop": {
+  "page images, MaxSim (this book)": [
+   591,
+   200,
+   597,
+   201,
+   1002
+  ],
+  "page images, one vector per page": [
+   1002,
+   597,
+   591,
+   1001,
+   201
+  ],
+  "page images, two passes": [
+   591,
+   200,
+   597,
+   201,
+   1002
+  ],
+  "OCR text, keyword search": [
+   196,
+   366,
+   591,
+   348,
+   184
+  ],
+  "pages read into text, keyword search": [
+   591,
+   366,
+   200,
+   184,
+   597
+  ]
+ },
+ "gg0117h": {
+  "page images, MaxSim (this book)": [
+   319,
+   67,
+   103,
+   405,
+   340
+  ],
+  "page images, one vector per page": [
+   319,
+   155,
+   67,
+   180,
+   307
+  ],
+  "page images, two passes": [
+   319,
+   67,
+   103,
+   155,
+   307
+  ],
+  "OCR text, keyword search": [
+   319,
+   609,
+   370,
+   340,
+   405
+  ],
+  "pages read into text, keyword search": [
+   319,
+   307,
+   609,
+   370,
+   340
+  ]
+ },
+ "alarm-01210": {
+  "page images, MaxSim (this book)": [
+   91,
+   82,
+   67,
+   78,
+   155
+  ],
+  "page images, one vector per page": [
+   91,
+   82,
+   67,
+   171,
+   180
+  ],
+  "page images, two passes": [
+   91,
+   82,
+   67,
+   78,
+   155
+  ],
+  "OCR text, keyword search": [
+   91,
+   82,
+   67,
+   78,
+   319
+  ],
+  "pages read into text, keyword search": [
+   91,
+   82,
+   67,
+   78,
+   609
+  ]
+ },
+ "k1-feed": {
+  "page images, MaxSim (this book)": [
+   591,
+   597,
+   376,
+   569,
+   439
+  ],
+  "page images, one vector per page": [
+   591,
+   597,
+   200,
+   201,
+   184
+  ],
+  "page images, two passes": [
+   591,
+   597,
+   439,
+   200,
+   461
+  ],
+  "OCR text, keyword search": [
+   591,
+   597,
+   609,
+   370,
+   439
+  ],
+  "pages read into text, keyword search": [
+   591,
+   597,
+   200,
+   439,
+   376
+  ]
+ },
+ "4k7-4k8": {
+  "page images, MaxSim (this book)": [
+   138,
+   591,
+   405,
+   597,
+   103
+  ],
+  "page images, one vector per page": [
+   155,
+   171,
+   138,
+   196,
+   311
+  ],
+  "page images, two passes": [
+   138,
+   184,
+   311,
+   171,
+   155
+  ],
+  "OCR text, keyword search": [
+   138,
+   103,
+   184,
+   609,
+   196
+  ],
+  "pages read into text, keyword search": [
+   138,
+   103,
+   184,
+   196,
+   609
+  ]
+ },
+ "verb-01": {
+  "page images, MaxSim (this book)": [
+   78,
+   82,
+   67,
+   91,
+   569
+  ],
+  "page images, one vector per page": [
+   78,
+   569,
+   155,
+   82,
+   91
+  ],
+  "page images, two passes": [
+   78,
+   82,
+   91,
+   569,
+   155
+  ],
+  "OCR text, keyword search": [
+   78,
+   91,
+   609,
+   67,
+   82
+  ],
+  "pages read into text, keyword search": [
+   78,
+   91,
+   82,
+   609,
+   67
+  ]
+ },
+ "ascent-he-sel": {
+  "page images, MaxSim (this book)": [
+   597,
+   591,
+   376,
+   609,
+   370
+  ],
+  "page images, one vector per page": [
+   370,
+   385,
+   386,
+   376,
+   366
+  ],
+  "page images, two passes": [
+   597,
+   376,
+   370,
+   386,
+   385
+  ],
+  "OCR text, keyword search": [
+   370,
+   591,
+   597,
+   348,
+   386
+  ],
+  "pages read into text, keyword search": [
+   365,
+   591,
+   370,
+   386,
+   597
+  ]
+ },
+ "water-tank": {
+  "page images, MaxSim (this book)": [
+   511,
+   597,
+   506,
+   591,
+   340
+  ],
+  "page images, one vector per page": [
+   511,
+   412,
+   1001,
+   348,
+   597
+  ],
+  "page images, two passes": [
+   511,
+   597,
+   506,
+   1001,
+   365
+  ],
+  "OCR text, keyword search": [
+   511,
+   591,
+   597,
+   370,
+   417
+  ],
+  "pages read into text, keyword search": [
+   511,
+   591,
+   376,
+   597,
+   200
+  ]
+ },
+ "imu-weight": {
+  "page images, MaxSim (this book)": [
+   307,
+   340,
+   405,
+   39,
+   103
+  ],
+  "page images, one vector per page": [
+   307,
+   1001,
+   180,
+   340,
+   67
+  ],
+  "page images, two passes": [
+   307,
+   340,
+   1002,
+   67,
+   376
+  ],
+  "OCR text, keyword search": [
+   67,
+   39,
+   91,
+   307,
+   103
+  ],
+  "pages read into text, keyword search": [
+   307,
+   82,
+   39,
+   67,
+   91
+  ]
+ },
+ "transponder-freq": {
+  "page images, MaxSim (this book)": [
+   311,
+   155,
+   39,
+   405,
+   171
+  ],
+  "page images, one vector per page": [
+   311,
+   171,
+   1002,
+   155,
+   138
+  ],
+  "page images, two passes": [
+   311,
+   155,
+   171,
+   591,
+   569
+  ],
+  "OCR text, keyword search": [
+   39,
+   311,
+   155,
+   609,
+   103
+  ],
+  "pages read into text, keyword search": [
+   311,
+   39,
+   155,
+   103,
+   171
+  ]
+ },
+ "ascent-fuel": {
+  "page images, MaxSim (this book)": [
+   597,
+   386,
+   365,
+   376,
+   591
+  ],
+  "page images, one vector per page": [
+   386,
+   365,
+   1002,
+   1001,
+   376
+  ],
+  "page images, two passes": [
+   386,
+   365,
+   376,
+   370,
+   417
+  ],
+  "OCR text, keyword search": [
+   370,
+   348,
+   361,
+   591,
+   597
+  ],
+  "pages read into text, keyword search": [
+   365,
+   386,
+   370,
+   348,
+   417
+  ]
+ },
+ "descent-thrust": {
+  "page images, MaxSim (this book)": [
+   1001,
+   1002,
+   366,
+   184,
+   201
+  ],
+  "page images, one vector per page": [
+   1002,
+   1001,
+   366,
+   386,
+   376
+  ],
+  "page images, two passes": [
+   1001,
+   1002,
+   366,
+   365,
+   376
+  ],
+  "OCR text, keyword search": [
+   348,
+   196,
+   366,
+   184,
+   138
+  ],
+  "pages read into text, keyword search": [
+   184,
+   366,
+   200,
+   196,
+   348
+  ]
+ },
+ "landing-gear": {
+  "page images, MaxSim (this book)": [
+   366,
+   591,
+   597,
+   184,
+   1002
+  ],
+  "page images, one vector per page": [
+   366,
+   1002,
+   1001,
+   591,
+   597
+  ],
+  "page images, two passes": [
+   366,
+   591,
+   597,
+   1002,
+   1001
+  ],
+  "OCR text, keyword search": [
+   366,
+   196,
+   348,
+   591,
+   184
+  ],
+  "pages read into text, keyword search": [
+   366,
+   196,
+   184,
+   348,
+   591
+  ]
+ },
+ "gimbal-lock": {
+  "page images, MaxSim (this book)": [
+   67,
+   366,
+   184,
+   361,
+   155
+  ],
+  "page images, one vector per page": [
+   155,
+   67,
+   319,
+   184,
+   180
+  ],
+  "page images, two passes": [
+   67,
+   366,
+   184,
+   155,
+   319
+  ],
+  "OCR text, keyword search": [
+   67,
+   138,
+   184,
+   361,
+   155
+  ],
+  "pages read into text, keyword search": [
+   67,
+   138,
+   155,
+   184,
+   200
+  ]
+ },
+ "docking-light": {
+  "page images, MaxSim (this book)": [
+   715,
+   591,
+   311,
+   39,
+   428
+  ],
+  "page images, one vector per page": [
+   715,
+   67,
+   591,
+   200,
+   91
+  ],
+  "page images, two passes": [
+   715,
+   591,
+   171,
+   609,
+   201
+  ],
+  "OCR text, keyword search": [
+   715,
+   91,
+   67,
+   370,
+   461
+  ],
+  "pages read into text, keyword search": [
+   715,
+   91,
+   67,
+   370,
+   461
+  ]
+ },
+ "injector": {
+  "page images, MaxSim (this book)": [
+   361,
+   201,
+   348,
+   386,
+   376
+  ],
+  "page images, one vector per page": [
+   361,
+   348,
+   385,
+   354,
+   370
+  ],
+  "page images, two passes": [
+   361,
+   348,
+   386,
+   354,
+   385
+  ],
+  "OCR text, keyword search": [
+   348,
+   361,
+   370,
+   354,
+   386
+  ],
+  "pages read into text, keyword search": [
+   348,
+   361,
+   201,
+   376,
+   370
+  ]
+ },
+ "rr-orientation": {
+  "page images, MaxSim (this book)": [
+   155,
+   311,
+   39,
+   171,
+   405
+  ],
+  "page images, one vector per page": [
+   155,
+   171,
+   311,
+   138,
+   591
+  ],
+  "page images, two passes": [
+   155,
+   311,
+   39,
+   171,
+   138
+  ],
+  "OCR text, keyword search": [
+   171,
+   155,
+   39,
+   311,
+   370
+  ],
+  "pages read into text, keyword search": [
+   171,
+   155,
+   39,
+   311,
+   597
+  ]
+ },
+ "vent-valve": {
+  "page images, MaxSim (this book)": [
+   354,
+   412,
+   370,
+   417,
+   385
+  ],
+  "page images, one vector per page": [
+   370,
+   354,
+   348,
+   365,
+   385
+  ],
+  "page images, two passes": [
+   354,
+   370,
+   417,
+   385,
+   365
+  ],
+  "OCR text, keyword search": [
+   370,
+   354,
+   385,
+   511,
+   417
+  ],
+  "pages read into text, keyword search": [
+   354,
+   385,
+   370,
+   511,
+   365
+  ]
+ },
+ "ttca-lever": {
+  "page images, MaxSim (this book)": [
+   180,
+   184,
+   200,
+   201,
+   138
+  ],
+  "page images, one vector per page": [
+   180,
+   184,
+   138,
+   370,
+   1002
+  ],
+  "page images, two passes": [
+   180,
+   184,
+   200,
+   138,
+   1002
+  ],
+  "OCR text, keyword search": [
+   180,
+   196,
+   184,
+   348,
+   405
+  ],
+  "pages read into text, keyword search": [
+   180,
+   184,
+   439,
+   200,
+   196
+  ]
+ },
+ "rcs-secondary": {
+  "page images, MaxSim (this book)": [
+   417,
+   412,
+   385,
+   405,
+   506
+  ],
+  "page images, one vector per page": [
+   412,
+   417,
+   340,
+   385,
+   201
+  ],
+  "page images, two passes": [
+   417,
+   412,
+   385,
+   506,
+   376
+  ],
+  "OCR text, keyword search": [
+   370,
+   196,
+   385,
+   417,
+   184
+  ],
+  "pages read into text, keyword search": [
+   385,
+   370,
+   184,
+   412,
+   196
+  ]
+ }
+}

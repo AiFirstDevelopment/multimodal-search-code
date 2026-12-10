@@ -1,0 +1,12 @@
+$ uv run eval.py
+
+21 questions (8 that hinge on an exact code or label)
+
+method                                   recall@1 recall@3  nDCG@5  codes@3
+page images, MaxSim (this book)              0.86     0.95    0.94     0.88
+page images, one vector per page             0.71     0.90    0.85     0.75
+page images, two passes                      0.90     1.00    0.96     1.00
+OCR text, keyword search                     0.52     0.76    0.70     0.75
+pages read into text, keyword search         0.62     0.95    0.79     1.00
+
+2.2 s; no model API was called

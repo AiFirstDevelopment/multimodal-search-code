@@ -1,0 +1,21 @@
+{"id": "k7-start", "question": "Which relay handles a manual start of the descent engine?", "pages": [200], "exact": true}
+{"id": "k3-stop", "question": "Which relay stops the descent engine manually?", "pages": [200], "exact": true}
+{"id": "gg0117h", "question": "What does telemetry measurement GG0117H measure?", "pages": [319], "exact": true}
+{"id": "alarm-01210", "question": "What does DSKY alarm code 01210 mean?", "pages": [91], "exact": true}
+{"id": "k1-feed", "question": "In the explosive devices functional diagram, what feeds relay contact K1?", "pages": [591], "exact": true}
+{"id": "4k7-4k8", "question": "What do the AEA constants 4K7 and 4K8 hold?", "pages": [138], "exact": true}
+{"id": "verb-01", "question": "What does DSKY verb 01 do?", "pages": [78], "exact": true}
+{"id": "ascent-he-sel", "question": "Which switch is set to BOTH to start ascent propellant pressurization?", "pages": [370], "exact": true}
+{"id": "water-tank", "question": "What pushes the water out of the descent stage water tank?", "pages": [511], "exact": false}
+{"id": "imu-weight", "question": "How heavy is the inertial measurement unit?", "pages": [307], "exact": false}
+{"id": "transponder-freq", "question": "What frequency does the rendezvous radar transponder transmit on?", "pages": [311], "exact": false}
+{"id": "ascent-fuel", "question": "How much fuel do the ascent propellant tanks hold in total?", "pages": [386], "exact": false}
+{"id": "descent-thrust", "question": "What is the descent engine's thrust at full throttle?", "pages": [366, 1001, 1002], "exact": false}
+{"id": "landing-gear", "question": "Why must the landing gear be deployed before the descent engine fires?", "pages": [366], "exact": false}
+{"id": "gimbal-lock", "question": "What happens when the middle gimbal angle exceeds 70 degrees?", "pages": [67], "exact": false}
+{"id": "docking-light", "question": "What color is the docking target light?", "pages": [715], "exact": false}
+{"id": "injector", "question": "How does the variable-area injector distribute the fuel?", "pages": [361], "exact": false}
+{"id": "rr-orientation", "question": "What are the two antenna orientations of the rendezvous radar?", "pages": [155], "exact": false}
+{"id": "vent-valve", "question": "At what pressure does the vent valve between the burst disks close?", "pages": [354], "exact": false}
+{"id": "ttca-lever", "question": "What does the TTCA's throttle-jets select lever change?", "pages": [180], "exact": false}
+{"id": "rcs-secondary", "question": "What is the secondary regulator pressure output of the reaction control subsystem?", "pages": [417], "exact": false}
