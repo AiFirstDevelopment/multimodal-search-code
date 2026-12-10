@@ -51,5 +51,11 @@ def cost(used: dict) -> float:
     return (used["input_tokens"] * PRICE_IN + used["output_tokens"] * PRICE_OUT) / 1_000_000
 
 
+def calls(used: dict) -> str:
+    """'2 model calls, 1 tool call'"""
+    m, t = used["model_calls"], used["tool_calls"]
+    return f"{m} model call{'s' * (m != 1)}, {t} tool call{'s' * (t != 1)}"
+
+
 def _args(tool_input: dict) -> str:
     return ", ".join(f"{k}={v!r}" for k, v in tool_input.items())

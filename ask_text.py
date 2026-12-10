@@ -28,5 +28,5 @@ start = time.time()
 answer, messages, used = agent.run(question, SYSTEM, [SEARCH_TOOL], {"search": make_search(docs)})
 
 print(f"\n{answer}\n")
-print(f"{used['model_calls']} model calls, {used['tool_calls']} tool calls, "
+print(f"{agent.calls(used)}, "
       f"{time.time() - start:.1f} s, cost ${agent.cost(used):.4f}")
