@@ -1,0 +1,28 @@
+$ uv run maxsim.py "descent engine manual start relay" 200
+
+question: descent engine manual start relay
+18 query vectors x 755 page vectors = 13,590 cosines
+
+token          best cosine   where
+Query               0.9933   a prompt token
+:                   0.9950   a prompt token
+descent             0.6955   cell row 27, column 9
+engine              0.7650   cell row 5, column 2
+manual              0.6920   cell row 14, column 13
+start               0.6339   cell row 8, column 10
+relay               0.6509   cell row 15, column 10
+<|endoftext|>       0.6702   cell row 15, column 10
+<|endoftext|>       0.6220   cell row 15, column 10
+<|endoftext|>       0.6236   cell row 9, column 7
+<|endoftext|>       0.6647   cell row 6, column 14
+<|endoftext|>       0.7332   cell row 8, column 18
+<|endoftext|>       0.7389   cell row 8, column 18
+<|endoftext|>       0.7220   cell row 8, column 18
+<|endoftext|>       0.7022   cell row 6, column 14
+<|endoftext|>       0.6634   cell row 6, column 14
+<|endoftext|>       0.6268   cell row 9, column 7
+\n                  0.6314   cell row 9, column 7
+sum                12.8239   <- MaxSim for page 200
+
+numpy MaxSim : 12.8239
+Qdrant score : 12.8239
