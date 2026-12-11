@@ -1,0 +1,14 @@
+$ uv run python -c "import huggingface_hub as h, transformers, torch, platform, datetime; i=h.scan_cache_dir(); r=[x for x in i.repos if x.repo_id==\"vidore/colqwen2-v1.0-hf\"][0]; [print(f\"{f.file_name:28s}{f.size_on_disk:>14,d} bytes\") for rev in r.revisions for f in sorted(rev.files, key=lambda f: -f.size_on_disk)]; rev=list(r.revisions)[0]; print(f\"revision {rev.commit_hash}\"); print(f\"total {rev.size_on_disk:,d} bytes = {rev.size_on_disk/1e9:.2f} GB ({rev.size_on_disk/2**30:.2f} GiB)\")"
+
+date        2026-12-11 10:29 UTC
+machine     Darwin arm64, macOS 26.5.2
+model.safetensors            4,418,454,832 bytes
+tokenizer.json                  11,420,371 bytes
+vocab.json                       2,776,833 bytes
+config.json                          6,081 bytes
+tokenizer_config.json                4,298 bytes
+chat_template.json                   1,049 bytes
+preprocessor_config.json               618 bytes
+special_tokens_map.json                613 bytes
+revision ddc07d2317c80f75fc742b7362ee9ad1912908f9
+total 4,432,664,695 bytes = 4.43 GB (4.13 GiB)
