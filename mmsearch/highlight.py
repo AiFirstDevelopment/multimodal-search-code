@@ -49,17 +49,21 @@ def cluster(cells: list[int], cols: int, reach: int = 2) -> list[int]:
     return max(groups, key=len)
 
 
+def box_cells(cells: list[int], rows: int, cols: int, pad: int = 1) -> tuple[int, int, int, int]:
+    """The box around the largest group of matched cells, in cells: (top, left, bottom, right), bottom and right
+    one past the last row and column. The group's top row to bottom row, left column to right column, with `pad`
+    cells to spare all round."""
+    group = cluster(cells, cols)
+    rs, cs = [c // cols for c in group], [c % cols for c in group]
+    return (max(0, min(rs) - pad), max(0, min(cs) - pad), min(rows, max(rs) + 1 + pad), min(cols, max(cs) + 1 + pad))
+
+
 def draw(image: Image.Image, page: PageVectors, cells: list[int], pad: int = 1) -> tuple[Image.Image, Image.Image]:
     """The page with one box around the largest group of matched cells, and a 3x zoom around the box."""
     img = image.convert("RGB")
     w, h = img.size
     cw, ch = w / page.cols, h / page.rows
-    group = cluster(cells, page.cols)
-    # The box: the group's top row to bottom row, left column to right column, with `pad` cells to spare all round.
-    rows = [c // page.cols for c in group]
-    cols = [c % page.cols for c in group]
-    top, bottom = max(0, min(rows) - pad), min(page.rows, max(rows) + 1 + pad)
-    left, right = max(0, min(cols) - pad), min(page.cols, max(cols) + 1 + pad)
+    top, left, bottom, right = box_cells(cells, page.rows, page.cols, pad)
     ImageDraw.Draw(img).rectangle((left * cw, top * ch, right * cw, bottom * ch), outline=(230, 0, 0), width=6)
     # The zoom: the box with 3 more cells all round, enlarged 3 times.
     crop = img.crop((int(max(0, (left - 3) * cw)), int(max(0, (top - 3) * ch)),

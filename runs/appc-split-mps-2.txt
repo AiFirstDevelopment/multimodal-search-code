@@ -1,0 +1,205 @@
+$ uv run split.py
+
+date        2026-12-11 03:06 UTC
+model       vidore/colqwen2-v1.0-hf, revision ddc07d2317c80f75fc742b7362ee9ad1912908f9
+libraries   torch 2.15.0, transformers 5.27.0, Python 3.12.7
+machine     macOS-26.5.2-arm64-arm-64bit, arm
+device      mps, numbers torch.bfloat16
+model loaded in 3.4 s
+
+== 1. the grid around K7 and K3
+page 200: 1200 x 1533 pixels, 31 rows x 24 columns of cells, each 50.00 x 49.45 pixels
+K7's dark pixels: x 484 to 495, y 300 to 308 (inclusive); in cell 153 (row 6, column 9)
+K3's dark pixels: x 375 to 387, y 392 to 400 (inclusive); in cell 175 (row 7, column 7) and cell 199 (row 8, column 7)
+cell 153 runs x 450.0 to 500.0, y 296.7 to 346.2: K7 is 4.0 px from its right edge and 3.3 px from its top edge
+the edge between rows 7 and 8 is at y 395.6: it cuts K3, 3.6 px of K3 above it and 5.4 px below
+   (0.0 s)
+
+== 2. the same page embedded three times
+largest change in any of the 744 cells' vectors (1 - cosine) between runs: 2.38e-07
+   (7.9 s)
+
+== 3. K7 painted white; one dark pixel added far away
+K7 painted white: change in each cell's vector, 1 - cosine with the page as scanned
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    0.0357   0.0045   0.0018   0.0009   0.0021   0.0722   0.0076
+   row 5    0.0004   0.0028   0.0050   0.0082   0.9410   0.0072   0.0068
+   row 6    0.0765   0.1000   0.0150   0.1145   0.6624   0.5711   0.0081
+   row 7    0.0269   0.0166   0.6811   0.4261   0.2177   0.1321   0.0488
+   row 8    0.1434   0.1799   0.1581   0.4025   0.1847   0.0572   0.0310
+   row 9    0.0089   0.0193   0.1020   0.0223   0.0823   0.0185   0.0172
+   0 cells from cell 153      1 cells: mean 0.6624, largest 0.6624
+   1 cells from cell 153      8 cells: mean 0.3022, largest 0.9410
+   2 cells from cell 153     16 cells: mean 0.1052, largest 0.6811
+   3 cells from cell 153     24 cells: mean 0.0624, largest 0.7158
+   4 cells from cell 153     32 cells: mean 0.0263, largest 0.3190
+   5 or more cells away     663 cells: mean 0.0296, largest 1.1025
+   cells changed by more than 0.01: 210, by more than 0.1: 57; largest 1.1025 at cell 375 (row 15, column 15)
+   largest 5 or more cells away: 1.1025 at cell 375 (row 15, column 15); cell 375: 1.1025; cells 175, 199 and 200 (around K3): 0.6811, 0.1581, 0.4025
+   cell 153 0.6624; above it, 129: 0.9410; left, 152: 0.1145; right, 154: 0.5711; below, 177: 0.2177
+one dark pixel at (1100, 1400): change in each cell's vector, 1 - cosine with the page as scanned
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    0.0056   0.0031   0.0011   0.0013   0.0018   0.1375   0.0176
+   row 5    0.0011   0.0008   0.0006   0.0010   0.0012   0.0018   0.0110
+   row 6    0.0068   0.0060   0.0009   0.0006   0.0007   0.0004   0.0037
+   row 7    0.0026   0.0013   0.0022   0.0024   0.0052   0.0030   0.0051
+   row 8    0.0027   0.0009   0.0011   0.0080   0.0115   0.0066   0.0039
+   row 9    0.0047   0.0085   0.0020   0.0157   0.0449   0.0016   0.0019
+   0 cells from cell 153      1 cells: mean 0.0007, largest 0.0007
+   1 cells from cell 153      8 cells: mean 0.0020, largest 0.0052
+   2 cells from cell 153     16 cells: mean 0.0134, largest 0.1375
+   3 cells from cell 153     24 cells: mean 0.0181, largest 0.1871
+   4 cells from cell 153     32 cells: mean 0.0063, largest 0.0491
+   5 or more cells away     663 cells: mean 0.0257, largest 1.1245
+   cells changed by more than 0.01: 147, by more than 0.1: 36; largest 1.1245 at cell 375 (row 15, column 15)
+   largest 5 or more cells away: 1.1245 at cell 375 (row 15, column 15); cell 375: 1.1245; cells 175, 199 and 200 (around K3): 0.0022, 0.0011, 0.0080
+   cell 153 0.0007; above it, 129: 0.0012; left, 152: 0.0006; right, 154: 0.0004; below, 177: 0.0052
+the image encoder's output alone (before the language model), K7 painted white: 1 - cosine
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    0.0295   0.0005   0.0001   0.0001   0.0016   0.0193   0.0005
+   row 5    0.0005   0.0027   0.0050   0.0045   0.5245   0.0040   0.0045
+   row 6    0.0273   0.0345   0.0080   0.0970   0.6722   0.3825   0.0867
+   row 7    0.0183   0.0014   0.6965   0.3865   0.0791   0.0058   0.0385
+   row 8    0.0113   0.0190   0.0116   0.7525   0.0905   0.0018   0.0013
+   row 9    0.0007   0.0042   0.0412   0.0066   0.0210   0.0134   0.0003
+   cells changed by more than 0.01: 101, of them before cell 153 in the row-by-row order: 21; cell 129 (above K7) 0.5245, cell 154 (right of K7) 0.3825
+the image encoder's output alone (before the language model), one dark pixel at (1100, 1400): 1 - cosine
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    0.0077   0.0003   0.0002   0.0002   0.0003   0.0372   0.0003
+   row 5    0.0003   0.0002   0.0003   0.0004   0.0002   0.0002   0.0079
+   row 6    0.0010   0.0016   0.0001   0.0001   0.0003   0.0001   0.0188
+   row 7    0.0007   0.0001   0.0005   0.0003   0.0002   0.0004   0.0012
+   row 8    0.0003   0.0002   0.0002   0.0016   0.0016   0.0012   0.0004
+   row 9    0.0007   0.0010   0.0004   0.0059   0.0137   0.0040   0.0002
+   cells changed by more than 0.01: 85, of them before cell 153 in the row-by-row order: 20; cell 129 (above K7) 0.0002, cell 154 (right of K7) 0.0001
+   (10.5 s)
+
+== 4. the queries "K7" and "K3"
+"K7": 15 tokens: ['Query', ':', 'K', '7', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '\\n']
+token 'K' (position 2): best cell 198 (row 8, column 6), cosine 0.5434; near K7: 153 0.0046, 129 0.4693, 154 -0.0129; near K3: 175 0.1633, 199 0.1605, 198 0.5434
+   best among all 755 vectors: position 202, cell 198 (row 8, column 6), cosine 0.5434
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4     0.007    0.102    0.027    0.047    0.104    0.168    0.180
+   row 5     0.040    0.020   -0.001   -0.081    0.469    0.101    0.084
+   row 6    -0.027    0.120    0.043    0.061    0.005   -0.013    0.076
+   row 7     0.001   -0.011    0.163    0.001   -0.099   -0.132    0.107
+   row 8     0.112    0.543    0.160   -0.024    0.016    0.033   -0.004
+   row 9     0.017    0.070    0.231   -0.069    0.104    0.014    0.034
+token '7' (position 3): best cell 199 (row 8, column 7), cosine 0.6007; near K7: 153 0.5310, 129 0.3972, 154 0.5501; near K3: 175 -0.0821, 199 0.6007, 198 0.4483
+   best among all 755 vectors: position 203, cell 199 (row 8, column 7), cosine 0.6007
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    -0.050   -0.000    0.062    0.111    0.110    0.150    0.140
+   row 5     0.019    0.056    0.159    0.219    0.397    0.083    0.081
+   row 6    -0.031    0.141   -0.118   -0.037    0.531    0.550    0.096
+   row 7     0.030    0.054   -0.082   -0.007   -0.031   -0.042    0.226
+   row 8    -0.020    0.448    0.601    0.071   -0.021    0.033    0.113
+   row 9    -0.068   -0.047    0.262    0.026    0.110    0.056    0.022
+token '<|endoftext|>' (position 4): best cell 154 (row 6, column 10), cosine 0.5954; near K7: 153 0.4285, 129 0.2462, 154 0.5954; near K3: 175 -0.1322, 199 0.5800, 198 0.4360
+   best among all 755 vectors: position 158, cell 154 (row 6, column 10), cosine 0.5954
+            col 5    col 6    col 7    col 8    col 9    col 10   col 11 
+   row 4    -0.065    0.028    0.036    0.080    0.103    0.085    0.112
+   row 5     0.007    0.063    0.159    0.213    0.246    0.113    0.109
+   row 6    -0.054    0.072   -0.220   -0.190    0.428    0.595    0.058
+   row 7    -0.010    0.022   -0.132   -0.047   -0.090   -0.123    0.253
+   row 8    -0.120    0.436    0.580    0.036   -0.002   -0.018    0.057
+   row 9    -0.095   -0.050    0.355   -0.099    0.064    0.061    0.024
+the 10 padding tokens' best cells: [154]; best among all 755 vectors at positions [158]
+   'Query': best among all 755 vectors at position 0, cosine 0.9933
+   ':': best among all 755 vectors at position 2, cosine 0.9948
+page 200 for "K7": rank 4 of 42, MaxSim 9.6913; top 3: page 138 10.7661, page 591 10.1923, page 597 9.6929
+"K3": 15 tokens: ['Query', ':', 'K', '3', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '<|endoftext|>', '\\n']
+token 'K' (position 2): best cell 198 (row 8, column 6), cosine 0.5434; near K7: 153 0.0046, 129 0.4693, 154 -0.0129; near K3: 175 0.1633, 199 0.1605, 198 0.5434
+   best among all 755 vectors: position 202, cell 198 (row 8, column 6), cosine 0.5434
+token '3' (position 3): best cell 199 (row 8, column 7), cosine 0.5335; near K7: 153 0.3001, 129 0.2713, 154 0.2089; near K3: 175 -0.0709, 199 0.5335, 198 0.2026
+   best among all 755 vectors: position 203, cell 199 (row 8, column 7), cosine 0.5335
+token '<|endoftext|>' (position 4): best cell 199 (row 8, column 7), cosine 0.4909; near K7: 153 0.1639, 129 0.2104, 154 0.2140; near K3: 175 -0.2028, 199 0.4909, 198 0.1908
+   best among all 755 vectors: position 203, cell 199 (row 8, column 7), cosine 0.4909
+the 10 padding tokens' best cells: [199, 223, 292]; best among all 755 vectors at positions [203, 227, 296]
+   'Query': best among all 755 vectors at position 0, cosine 0.9933
+   ':': best among all 755 vectors at position 2, cosine 0.9948
+page 200 for "K3": rank 4 of 42, MaxSim 8.5913; top 3: page 597 11.5782, page 439 11.4806, page 591 9.1770
+   (0.3 s)
+
+== 5. the highlight for "K7 MANUAL DES ENG START" on the page as scanned
+   'K'       best cell 198 (row 8, column 6), the highlight takes cell 199 (row 8, column 7)
+   '7'       best cell 199 (row 8, column 7), the highlight takes cell 200 (row 8, column 8)
+   'MANUAL'  best cell 175 (row 7, column 7), the highlight takes cell 176 (row 7, column 8)
+   'DES'     best cell 176 (row 7, column 8), the highlight takes cell 177 (row 7, column 9)
+   'ENG'     best cell 227 (row 9, column 11), the highlight takes cell 228 (row 9, column 12)
+   'START'   best cell 201 (row 8, column 9), the highlight takes cell 202 (row 8, column 10)
+the box: rows 6 to 10, columns 6 to 13; holds K7: True
+   (0.1 s)
+
+== 6. page 200 moved so that cell edges cut K7
+55 moves; each row: the move (x right, y down, in pixels), the dark pixels it pushes off the page, the cells K7 is in (with how many of its dark pixels each holds), page 200's rank (and MaxSim) among the 42 images for three queries, the best cosine of the tokens K and 7 of "K7" within one cell of K7, and the highlight's box
+move       lost  K7 in cells: dark pixels          K7           question      look-for      K / 7 near     box (rows, columns)  holds K7
+(0, 0)        0  153: 33                           4 (9.69)     1 (17.70)     1 (12.34)     0.469 / 0.550  6-10, 6-13           True
+(2, 0)        0  153: 33                           2 (10.45)    3 (16.97)     1 (12.71)     0.486 / 0.665  4-10, 7-13           True
+(4, 0)        0  153: 33                           1 (10.85)    1 (17.93)     1 (12.34)     0.488 / 0.682  5-9, 9-14            True
+(6, 0)        0  153: 26, 154: 7                   2 (10.41)    1 (18.27)     1 (12.47)     0.767 / 0.572  4-9, 9-11            True
+(8, 0)        0  153: 18, 154: 15                  1 (10.88)    1 (18.29)     1 (12.42)     0.563 / 0.656  5-9, 9-12            True
+(10, 0)       0  153: 17, 154: 16                  4 (9.12)     1 (18.16)     1 (11.93)     0.482 / 0.479  7-9, 5-11            False
+(12, 0)       0  153: 15, 154: 18                  4 (9.31)     1 (18.40)     1 (11.93)     0.368 / 0.427  7-9, 5-11            False
+(14, 0)       0  153: 8, 154: 25                   1 (11.43)    1 (18.41)     1 (13.02)     0.735 / 0.704  4-9, 9-12            True
+(16, 0)       0  154: 33                           1 (11.55)    1 (18.34)     1 (12.91)     0.439 / 0.714  5-9, 9-12            True
+(18, 0)       0  154: 33                           1 (11.81)    1 (18.07)     1 (12.73)     0.743 / 0.745  4-9, 7-14            True
+(20, 0)       0  154: 33                           1 (12.23)    1 (18.20)     1 (12.79)     0.756 / 0.783  5-9, 7-12            True
+(22, 0)       0  154: 33                           1 (11.90)    1 (17.56)     1 (12.83)     0.604 / 0.768  5-9, 9-12            True
+(24, 0)       0  154: 33                           1 (11.56)    1 (17.69)     1 (12.20)     0.449 / 0.770  12-15, 5-7           False
+(26, 0)       0  154: 33                           1 (11.82)    1 (17.62)     1 (12.61)     0.570 / 0.779  5-9, 7-12            True
+(28, 0)       0  154: 33                           1 (11.36)    1 (18.45)     1 (13.00)     0.528 / 0.729  5-9, 7-12            True
+(30, 0)       0  154: 33                           1 (11.29)    1 (18.32)     1 (13.23)     0.511 / 0.747  5-9, 8-12            True
+(32, 0)       0  154: 33                           2 (10.35)    1 (18.82)     1 (12.44)     0.570 / 0.493  7-9, 8-11            False
+(34, 0)       0  154: 33                           3 (10.06)    1 (18.78)     1 (12.48)     0.293 / 0.441  7-9, 8-11            False
+(36, 0)       0  154: 33                           4 (9.26)     1 (18.48)     1 (11.99)     0.207 / 0.444  7-9, 5-11            False
+(38, 0)       0  154: 33                           3 (9.87)     1 (18.51)     1 (12.08)     0.476 / 0.655  7-9, 5-11            False
+(40, 0)       0  154: 33                           4 (9.68)     1 (18.38)     1 (12.43)     0.718 / 0.480  7-9, 5-11            False
+(42, 0)       0  154: 33                           1 (10.91)    1 (18.12)     1 (12.57)     0.741 / 0.655  4-9, 8-12            True
+(44, 0)       0  154: 33                           1 (11.45)    1 (18.00)     1 (12.86)     0.717 / 0.751  4-10, 8-14           True
+(46, 0)       0  154: 33                           1 (11.76)    1 (17.74)     1 (13.24)     0.695 / 0.787  5-9, 8-12            True
+(48, 0)       0  154: 33                           2 (10.48)    1 (17.64)     1 (12.50)     0.428 / 0.663  5-8, 8-13            True
+(0, -2)       0  153: 33                           1 (11.15)    1 (17.61)     1 (12.08)     0.415 / 0.697  5-9, 7-11            True
+(0, -4)       0  129: 2, 153: 31                   2 (10.50)    1 (18.22)     1 (12.18)     0.418 / 0.686  5-9, 7-11            True
+(0, -6)       0  129: 12, 153: 21                  2 (10.48)    1 (18.69)     1 (12.05)     0.401 / 0.656  5-8, 8-11            True
+(0, -8)       0  129: 21, 153: 12                  3 (9.85)     1 (19.14)     1 (11.69)     0.438 / 0.573  4-9, 7-11            True
+(0, -10)      0  129: 30, 153: 3                   3 (10.11)    1 (18.59)     1 (11.91)     0.384 / 0.593  1-5, 0-4             False
+(0, -12)      0  129: 33                           3 (9.72)     1 (18.09)     1 (12.55)     0.185 / 0.654  10-12, 1-3           False
+(0, -14)      0  129: 33                           2 (10.69)    1 (18.48)     1 (12.90)     0.509 / 0.765  7-10, 9-13           False
+(0, -16)      0  129: 33                           2 (10.76)    1 (18.46)     1 (12.45)     0.447 / 0.761  4-9, 9-12            True
+(0, -18)      0  129: 33                           1 (11.22)    1 (18.44)     1 (12.74)     0.545 / 0.750  4-9, 9-12            True
+(0, -20)      0  129: 33                           2 (10.76)    1 (18.47)     1 (12.90)     0.521 / 0.702  6-9, 5-7             False
+(0, -22)      0  129: 33                           3 (10.08)    1 (18.35)     1 (12.68)     0.394 / 0.644  4-9, 9-12            True
+(0, -24)      0  129: 33                           4 (9.52)     1 (17.80)     1 (12.26)     0.429 / 0.675  4-9, 8-12            True
+(0, -26)      0  129: 33                           4 (9.62)     1 (17.71)     1 (12.75)     0.525 / 0.722  4-8, 9-12            True
+(0, -28)      0  129: 33                           4 (9.67)     1 (18.07)     1 (12.32)     0.319 / 0.655  4-8, 8-11            True
+(0, -30)      0  129: 33                           1 (11.63)    1 (18.56)     1 (11.66)     0.528 / 0.794  4-8, 8-11            True
+(0, -32)      0  129: 33                           3 (10.16)    1 (17.92)     1 (12.36)     0.107 / 0.728  1-4, 0-4             False
+(0, -34)      0  129: 33                           2 (10.30)    1 (18.52)     1 (12.38)     0.345 / 0.698  4-8, 7-12            True
+(0, -36)      0  129: 33                           1 (11.83)    1 (18.72)     1 (11.93)     0.405 / 0.797  4-9, 8-13            True
+(0, -38)      0  129: 33                           2 (10.59)    1 (18.45)     1 (11.73)     0.305 / 0.623  4-8, 8-12            True
+(0, -40)      0  129: 33                           1 (11.83)    1 (17.88)     1 (12.16)     0.486 / 0.738  4-8, 7-12            True
+(0, -42)      0  129: 33                           1 (11.64)    1 (18.02)     1 (13.03)     0.511 / 0.737  4-8, 7-12            True
+(0, -44)      0  129: 33                           1 (11.28)    1 (18.31)     1 (12.30)     0.439 / 0.687  4-8, 9-11            True
+(0, -46)      0  129: 33                           2 (10.55)    1 (18.08)     1 (12.43)     0.429 / 0.607  6-9, 7-13            False
+(0, -48)      0  129: 33                           4 (8.92)     1 (17.68)     1 (12.45)     0.305 / 0.329  6-9, 5-13            False
+(6, -4)       0  129: 1, 130: 1, 153: 25, 154: 6   2 (10.32)    1 (18.61)     1 (12.24)     0.596 / 0.659  5-8, 9-12            True
+(10, -4)      0  130: 2, 153: 17, 154: 14          4 (9.15)     1 (18.26)     1 (12.17)     0.290 / 0.566  12-15, 5-7           False
+(14, -4)      0  130: 2, 153: 8, 154: 23           4 (9.54)     1 (18.92)     1 (12.41)     0.411 / 0.508  5-9, 7-11            True
+(6, -8)       0  129: 14, 130: 7, 153: 12          4 (9.06)     1 (18.16)     1 (11.18)     0.127 / 0.455  6-9, 7-11            False
+(10, -8)      0  129: 9, 130: 12, 153: 8, 154: 4   4 (9.12)     1 (18.06)     1 (11.74)     0.137 / 0.257  6-9, 6-11            False
+(14, -8)      0  129: 5, 130: 16, 153: 3, 154: 9   4 (9.61)     1 (18.28)     1 (11.67)     0.529 / 0.517  6-9, 7-11            False
+moves where an edge cuts K7: 15
+   page 200's rank for K7       : best 1, worst 4, rank 1 in 2; MaxSim mean 9.93, lowest 9.06, highest 11.43
+   page 200's rank for question : best 1, worst 1, rank 1 in 15; MaxSim mean 18.43, lowest 18.06, highest 19.14
+   page 200's rank for look-for : best 1, worst 1, rank 1 in 15; MaxSim mean 12.07, lowest 11.18, highest 13.02
+   best cosine of the token 7 of "K7" within one cell of K7: mean 0.554
+   the highlight's box holds K7 in 8 of 15
+moves where K7 inside one cell: 40
+   page 200's rank for K7       : best 1, worst 4, rank 1 in 19; MaxSim mean 10.76, lowest 8.92, highest 12.23
+   page 200's rank for question : best 1, worst 3, rank 1 in 39; MaxSim mean 18.12, lowest 16.97, highest 18.82
+   page 200's rank for look-for : best 1, worst 1, rank 1 in 40; MaxSim mean 12.51, lowest 11.66, highest 13.24
+   best cosine of the token 7 of "K7" within one cell of K7: mean 0.677
+   the highlight's box holds K7 in 28 of 40
+   (150.8 s)
+
+total 174 s

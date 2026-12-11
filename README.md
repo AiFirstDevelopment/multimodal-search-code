@@ -54,6 +54,18 @@ Each chapter of the book has a git tag; `git checkout ch06` gives chapter 6's pr
 | `ch14` | Shipping it | `uv run reindex.py`; `QDRANT_URL` for a Qdrant server |
 | `ch15` | Run it yourself | this README |
 
+## Experiments
+
+Each experiment the book reports is one script with one command. It prints every number the book quotes, and its full
+output is saved in [runs/](runs/), headed with the date, the model and its revision, the versions of `torch` and
+`transformers`, and the device, with a time for each step. Its arithmetic is tested without the model in `tests/`.
+
+| experiment | command | output | tests |
+|---|---|---|---|
+| Appendix C: a label split by a cell edge (page 200: where the edges fall around K7 and K3; how far K7 reaches into other cells' vectors; each token of the query `K7` against each cell; the page moved 55 ways so that edges cut K7, with page 200's rank and the highlight) | `uv run split.py` (GPU), `uv run split.py --device cpu` (steps 1 to 3, 32-bit numbers) | `runs/appc-split-mps-1.txt`, `runs/appc-split-mps-2.txt` (the same command again), `runs/appc-split-cpu.txt`; pictures in `out/split/` | `tests/test_appc_split.py` |
+
+`split.py` needs `uv run ingest.py` first: it ranks page 200 against the stored pages.
+
 ## Using a Qdrant server
 
 Set `QDRANT_URL` (and `QDRANT_API_KEY` for Qdrant Cloud) and every script uses that server instead of `data/qdrant`.
@@ -77,6 +89,7 @@ maxsim.py                   chapter 6: MaxSim by hand
 ask.py                      chapters 8-10: the agent, the highlight, the check
 fast.py, eval.py            chapters 11, 13
 reindex.py                  chapter 14
+split.py                    appendix C: a label split by a cell edge
 mmsearch/                   the code they share (model, store, tools, agent loop, check, highlight)
 corpus/apollo-lm/           the page images, their catalogue, OCR and readings
 evals/golden.jsonl          21 questions with the pages that answer them
