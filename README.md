@@ -5,8 +5,8 @@ square of a page into a vector; a question's words are matched against those squ
 to search for, reads the pages that come back and answers, and the page it cites opens with the matching squares
 boxed. No page is read into text first.
 
-The pages are 40 scans of the Apollo Lunar Module operations handbook, a NASA document in the public domain
-([corpus/apollo-lm/README.md](corpus/apollo-lm/README.md)).
+The pages are 40 scans of the Apollo Lunar Module operations handbook, a 1969 manual prepared by Grumman for NASA,
+from the Internet Archive's scan ([corpus/apollo-lm/README.md](corpus/apollo-lm/README.md)).
 
 ## What you need
 
@@ -66,6 +66,10 @@ output is saved in [runs/](runs/), headed with the date, the model and its revis
 
 `split.py` needs `uv run ingest.py` first: it ranks page 200 against the stored pages.
 
+`runs/ch06-maxsim-200.txt` and `runs/ch00-maxsim-200-relay-query.txt` were saved by an older `maxsim.py` whose
+"where" column says "cell row r, column c". That cell is not the best-matching cell itself: it is the best cell
+moved one column to the right, the cell the highlight takes. `maxsim.py` now labels it so; the numbers are the same.
+
 ## Using a Qdrant server
 
 Set `QDRANT_URL` (and `QDRANT_API_KEY` for Qdrant Cloud) and every script uses that server instead of `data/qdrant`.
@@ -98,6 +102,7 @@ tests/                      pytest, one file per chapter
 
 ## Licence
 
-The code is MIT ([LICENSE](LICENSE)). The handbook pages are in the public domain. The retrieval model,
+The code is MIT ([LICENSE](LICENSE)). The handbook pages are from the Internet Archive's scan of a 1969 manual
+prepared by Grumman for NASA ([corpus/apollo-lm/README.md](corpus/apollo-lm/README.md)). The retrieval model,
 [`vidore/colqwen2-v1.0-hf`](https://huggingface.co/vidore/colqwen2-v1.0-hf), is Apache 2.0, as is the model it is
 built on, [Qwen2-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen2-VL-2B-Instruct); it is downloaded, not included.

@@ -1,0 +1,32 @@
+$ uv python install 3.12.7 --install-dir <dir>; zsh disk.sh   (disk.sh is printed at the end)
+
+date        2026-12-11 10:43 UTC
+machine     Darwin arm64, macOS 26.5.2, uv 0.13.9
+
+part                                                               MB
+ColQwen2 in the Hugging Face cache (file sizes)                  4433
+.venv (every library, uv sync)                                    978
+Python 3.12.7 as uv installs it (uv python install)                49
+data/qdrant after uv run ingest.py (42 images)                     47
+the checkout: tracked files, .git, out/                            28
+total                                                            5535  (5.53 GB)
+note: uv keeps its package cache in ~/.cache/uv; on macOS it clones files from there into .venv (APFS copy-on-write), so the two share their disk blocks.
+
+
+disk.sh:
+    #!/bin/zsh
+    # Disk used by a working install of multimodal-search-code, after uv run ingest.py.
+    cd ~/multimodal-search-code
+    py=<dir>  # where `uv python install 3.12.7 --install-dir <dir>` put it
+    kb() { du -sk "$@" | awk '{s+=$1} END {print s}'; }
+    model=$(uv run python -c "import huggingface_hub as h; r=[x for x in h.scan_cache_dir().repos if x.repo_id=='vidore/colqwen2-v1.0-hf'][0]; print(sum(f.size_on_disk for rev in r.revisions for f in rev.files)//1000)")
+    venv=$(kb .venv); python=$(kb $py); qdrant=$(kb data/qdrant); out=$(kb out); repo=$(git ls-files -z | xargs -0 du -ck | tail -1 | cut -f1); gitdir=$(kb .git)
+    printf "%-58s %10s\n" "part" "MB"
+    printf "%-58s %10.0f\n" "ColQwen2 in the Hugging Face cache (file sizes)" $((model/1000.0))
+    printf "%-58s %10.0f\n" ".venv (every library, uv sync)" $((venv*1.024/1000))
+    printf "%-58s %10.0f\n" "Python 3.12.7 as uv installs it (uv python install)" $((python*1.024/1000))
+    printf "%-58s %10.0f\n" "data/qdrant after uv run ingest.py (42 images)" $((qdrant*1.024/1000))
+    printf "%-58s %10.0f\n" "the checkout: tracked files, .git, out/" $(((repo+gitdir+out)*1.024/1000))
+    total=$(( model/1000.0 + (venv+python+qdrant+repo+gitdir+out)*1.024/1000 ))
+    printf "%-58s %10.0f  (%.2f GB)\n" "total" $total $((total/1000))
+    echo "note: uv keeps its package cache in ~/.cache/uv; on macOS it clones files from there into .venv (APFS copy-on-write), so the two share their disk blocks."

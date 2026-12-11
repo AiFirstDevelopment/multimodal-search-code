@@ -5,8 +5,8 @@
 Administration, as scanned by the Internet Archive:
 [archive.org/details/apollo-operations-handbook-lunar-module-vol-1-sep-69](https://archive.org/details/apollo-operations-handbook-lunar-module-vol-1-sep-69).
 
-**Status.** A NASA document, in the public domain in the United States. The pages chosen show no insignia, logo or
-credit line.
+**Status.** Prepared by Grumman Aerospace Corporation under NASA's direction; the Internet Archive's item states no
+rights. The pages chosen show no insignia, logo or credit line.
 
 | file | what |
 |---|---|

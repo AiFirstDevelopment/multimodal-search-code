@@ -27,9 +27,9 @@ print(f"{'token':<14}{'best cosine':>12}   where")
 for token, row in zip(tokens, sims):
     best = int(row.argmax())
     if pv.first_cell <= best < pv.first_cell + pv.rows * pv.cols:
-        # The vector at cell i mostly describes the cell to its right, so name that cell.
+        # Name the cell the highlight would take: the best cell moved one column to the right (highlight.py).
         r, c = divmod(min(best - pv.first_cell + 1, pv.rows * pv.cols - 1), pv.cols)
-        where = f"cell row {r}, column {c}"
+        where = f"highlight's cell (best + 1 column): row {r}, column {c}"
     else:
         where = "a prompt token"
     print(f"{token:<14}{row.max():>12.4f}   {where}")
