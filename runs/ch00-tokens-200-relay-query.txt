@@ -1,0 +1,77 @@
+$ uv run tokens.py 200 "descent engine manual start relay"
+
+the processor's text for every page:
+  '<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Describe the image.<|im_end|><|endoftext|>'
+
+page 200: 755 input positions
+before the cells (4):
+     0  151644  '<|im_start|>'
+     1     872  'user'
+     2     198  '\n'
+     3  151652  '<|vision_start|>'
+the cells (744 copies of token 151655 '<|image_pad|>', one per cell, 31 rows of 24, row by row), positions 4 .. 747:
+     4  151655  '<|image_pad|>'
+     5  151655  '<|image_pad|>'
+  ...
+   747  151655  '<|image_pad|>'
+after the cells (7):
+   748  151653  '<|vision_end|>'
+   749   74785  'Describe'
+   750     279  ' the'
+   751    2168  ' image'
+   752      13  '.'
+   753  151645  '<|im_end|>'
+   754  151643  '<|endoftext|>'
+vectors the model returns: 755 of 128 numbers, one per input position
+first_cell = 4: vectors 4 .. 747 are the cells
+
+the processor's text for the query:
+  'Query: descent engine manual start relay<|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|><|endoftext|>\n'
+
+query: 18 input positions
+     0    2859  'Query'
+     1      25  ':'
+     2   36952  ' descent'
+     3    4712  ' engine'
+     4   11376  ' manual'
+     5    1191  ' start'
+     6   31851  ' relay'
+     7  151643  '<|endoftext|>'
+     8  151643  '<|endoftext|>'
+     9  151643  '<|endoftext|>'
+    10  151643  '<|endoftext|>'
+    11  151643  '<|endoftext|>'
+    12  151643  '<|endoftext|>'
+    13  151643  '<|endoftext|>'
+    14  151643  '<|endoftext|>'
+    15  151643  '<|endoftext|>'
+    16  151643  '<|endoftext|>'
+    17     198  '\n'
+vectors the model returns: 18, one per input position
+
+stored in Qdrant, point 200: 755 vectors, payload first_cell = 4, grid = 31 x 24
+query token     best match among all 755    
+  'Query'         instruction token '<|im_start|>' (position 0)
+  ':'             instruction token '\n' (position 2)
+  ' descent'      cell 656 (position 660)
+  ' engine'       cell 121 (position 125)
+  ' manual'       cell 348 (position 352)
+  ' start'        cell 201 (position 205)
+  ' relay'        cell 369 (position 373)
+  '<|endoftext|>' cell 369 (position 373)
+  '<|endoftext|>' cell 369 (position 373)
+  '<|endoftext|>' cell 222 (position 226)
+  '<|endoftext|>' cell 157 (position 161)
+  '<|endoftext|>' cell 209 (position 213)
+  '<|endoftext|>' cell 209 (position 213)
+  '<|endoftext|>' cell 209 (position 213)
+  '<|endoftext|>' cell 157 (position 161)
+  '<|endoftext|>' cell 157 (position 161)
+  '<|endoftext|>' cell 222 (position 226)
+  '\n'            cell 222 (position 226)
+the highlight drops the added tokens, keeps ['descent', 'engine', 'manual', 'start', 'relay'], and searches only vectors 4 .. 747 (744 cells)
+
+all 42 stored pages: the 4 vectors before the cells differ from page to page by at most 0.0018 (the same on every page)
+the 7 vectors after the cells, cosine with the first page's, lowest per position: 0.213 0.420 0.120 0.479 0.953 0.994 0.168 (they differ with the page)
+'Query': best match at position(s) [0] on all 42 pages, cosine 0.9933 to 0.9933
+':': best match at position(s) [2] on all 42 pages, cosine 0.9950 to 0.9950
