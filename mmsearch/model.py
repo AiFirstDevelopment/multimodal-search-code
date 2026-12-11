@@ -45,7 +45,7 @@ class Embedder:
         self.image_token_id = self.model.config.vlm_config.image_token_id
 
     def prepare(self, images):
-        """The processor resizes each page and cuts it into 14 x 14-pixel squares."""
+        """The processor resizes each page and cuts it into 14 x 14-pixel patches."""
         return self.processor(images=images, return_tensors="pt").to(self.device)
 
     def embed_pages(self, images) -> list[PageVectors]:
