@@ -1,4 +1,4 @@
-"""Draw the figures for the book's Tensors chapter: a tiny example of two pages of 3 vectors of 4 elements and a query
+"""Draw the figures for the book's Tensors chapter: an example of two pages of 3 vectors of 4 elements and a query
 of 2 vectors, each operation on it, then the real shapes of page 200's batch, the model's output and its score.
 
 uv run tensor_figures.py <out-dir>
@@ -13,8 +13,8 @@ from PIL import Image, ImageDraw, ImageFont
 FONT = "/System/Library/Fonts/Helvetica.ttc"
 MONO = "/System/Library/Fonts/Menlo.ttc"
 INK = (40, 40, 40)
-TEXT_TOK = (255, 196, 120)      # orange: the processor's text tokens; page 1 in the tiny example
-CELL = (120, 170, 235)          # blue: one per visual token; page 0 in the tiny example
+TEXT_TOK = (255, 196, 120)      # orange: the processor's text tokens; page 1 in the example
+CELL = (120, 170, 235)          # blue: one per visual token; page 0 in the example
 PAD = (225, 225, 225)           # gray
 R, G, B = (235, 120, 120), (120, 200, 130), (120, 150, 235)
 SPECIAL = (200, 160, 235)       # purple: the query
@@ -24,7 +24,7 @@ LIGHT_ORANGE = (255, 228, 190)
 RED = (210, 30, 30)
 W = 1300
 
-# The tiny example: 2 pages, each 3 vectors of 4 elements, and a query of 2 vectors of 4 elements.
+# The example: 2 pages, each 3 vectors of 4 elements, and a query of 2 vectors of 4 elements.
 PAGES = [[[1, 1, 0, 0], [0, 0, 1, 2], [2, 0, 2, 0]],
          [[0, 1, 1, 0], [1, 0, 0, 1], [0, 2, 0, 1]]]
 QUERY = [[1, 0, 2, 0], [0, 1, 0, 1]]
@@ -778,7 +778,7 @@ def storage(out: Path) -> None:
 
 
 def matmul_cos(out: Path) -> None:
-    """The tiny query and page 0 normalized: query @ page.T is every cosine at once; max and sum."""
+    """The query and page 0 normalized: query @ page.T is every cosine at once; max and sum."""
     q = np.array(QUERY, float)
     p = np.array(PAGES[0], float)
     q /= np.linalg.norm(q, axis=1, keepdims=True)
@@ -1140,8 +1140,28 @@ def shape_text(d, x, y, parts, f):
 STEP = (54, -40)
 
 
+def example(out: Path) -> None:
+    """The running example: page 0, page 1 and the query, every value shown, each row one vector."""
+    img, d = canvas(520)
+    ft, fl, fn = font(34), font(30), font(32)
+    c = 56
+    parts = [("page 0", PAGES[0], CELL, "v"), ("page 1", PAGES[1], TEXT_TOK, "v"), ("query", QUERY, SPECIAL, "q")]
+    x = 90
+    for title, vals, color, tag in parts:
+        text_c(d, x + 2 * c, 70, title, ft)
+        grid(d, x, 110, vals, c, color, fn)
+        for r in range(len(vals)):
+            text_c(d, x - 32, 110 + r * c + c / 2, f"{tag}{r}", fl)
+        text_c(d, x + 2 * c, 110 + 3 * c + 45, f"{len(vals)} vectors", fl)
+        text_c(d, x + 2 * c, 110 + 3 * c + 85, "of 4 values", fl)
+        x += 4 * c + 170
+    d.text((90, 440), "each row is one vector; the search compares the query's vectors with each page's",
+           font=fl, fill=INK)
+    img.save(out)
+
+
 def block_axes(out: Path) -> None:
-    """The tiny pages tensor as a block, each axis labeled by what it picks."""
+    """The pages tensor as a block, each axis labeled by what it picks."""
     img, d = canvas(760)
     fs, fn = font(32), font(36)
     c = 80
@@ -1354,7 +1374,7 @@ def block_score(out: Path) -> None:
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in [("dims", dims), ("shape", shape_fig), ("scalar-shape", scalar_shape), ("stack", stack_fig),
+    for name, fn in [("example", example), ("dims", dims), ("shape", shape_fig), ("scalar-shape", scalar_shape), ("stack", stack_fig),
                      ("numel", numel), ("block-axes", block_axes), ("batch-axis", batch_axis), ("axis-ops", axis_ops),
                      ("meaning-input", meaning_input), ("meaning-output", meaning_output),
                      ("loop-vs-matmul", loop_vs_matmul), ("batching", batching), ("storage", storage),
