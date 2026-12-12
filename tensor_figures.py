@@ -1973,6 +1973,70 @@ def flow_pages(out: Path) -> None:
     img.save(out)
 
 
+def agent_loop(out: Path) -> None:
+    """The agent loop in ask.py, as a sequence diagram of the run in runs/ch10-ask-k7.txt."""
+    run = (ROOT / "runs/ch10-ask-k7.txt").read_text()
+    import re
+    queries = re.findall(r"search\(query='([^']+)'\)", run)
+    hits = [re.findall(r"page (\d+)", l) for l in run.splitlines() if l.strip().startswith("page ") and "(" in l]
+    img, d = canvas(1150)
+    title(d, "The agent loop: ask.py calls Claude, runs the tool calls Claude asks for, and sends back the results")
+    X = {"claude": 170, "ask": 740, "tool": 1120}
+    heads = [("claude", "Claude Sonnet 5.5", GPU, 250), ("ask", "ask.py, the agent", PROG, 250),
+             ("tool", "search tool", (255, 255, 255), 230)]
+    for k, lab, col, w in heads:
+        box(d, [X[k] - w / 2, 90, X[k] + w / 2, 160], col, lab, f=font(24), tpos="mid")
+        for y in range(200 if k == "tool" else 166, 1120, 16):
+            d.line([(X[k], y), (X[k], y + 8)], fill=GRAY, width=2)
+    text_c(d, X["tool"], 182, "see 4. Retrieval", font(19), fill=GRAY)
+    m, f, small = mono(19), font(21), font(18)
+
+    def msg(a, b, y, lines, reply=False):
+        """A call: solid line, filled head. A reply: dashed line, open head."""
+        x1 = X[b] + (12 if X[b] < X[a] else -12)
+        if reply:
+            step = 1 if x1 > X[a] else -1
+            for x in range(X[a], x1, 18 * step):
+                d.line([(x, y), (x + 10 * step if abs(x + 10 * step - X[a]) < abs(x1 - X[a]) else x1, y)],
+                       fill=INK, width=3)
+            d.line([(x1 - 18 * step, y - 10), (x1, y), (x1 - 18 * step, y + 10)], fill=INK, width=3)
+        else:
+            arrow(d, X[a], y, x1, y)
+        x0 = min(X[a], X[b]) + 24
+        for i, (t, fo) in enumerate(lines):
+            d.text((x0, y - 12 - (len(lines) - i) * 27), t, font=fo, fill=INK)
+
+    msg("ask", "claude", 290, [("model call 1: the question", f), ("+ the definitions of both tools:", f),
+                               ("search and read_page", m)])
+    # the loop frame
+    d.rectangle([40, 330, 1260, 990], outline=INK, width=2)
+    guard = "loop [the reply has tool_use blocks]"
+    d.rectangle([40, 330, 64 + d.textlength(guard, font=font(20)), 366], fill=(245, 245, 245), outline=INK, width=2)
+    d.text((52, 336), guard, font=font(20), fill=INK)
+    msg("claude", "ask", 550, [("reply 1: 2 tool_use blocks", f), ("search", m), (f"query='{queries[0]}'", m),
+                               ("search", m), (f"query='{queries[1]}'", m)], reply=True)
+    msg("ask", "tool", 630, [("each query string, in turn", f)])
+    msg("tool", "ask", 740, [("the 3 best pages,", f), ("for each query", f)], reply=True)
+    d.text((X["tool"] - 240, 750), "pages " + ", ".join(hits[0]), font=small, fill=GRAY)
+    d.text((X["tool"] - 240, 776), "pages " + ", ".join(hits[1]), font=small, fill=GRAY)
+    msg("ask", "claude", 940, [("model call 2: 2 tool_result blocks,", f), ("3 page images in each:", f),
+                               (f"pages {', '.join(hits[0])} and {', '.join(hits[1])}", f),
+                               ("(page 200 is sent twice)", f)])
+    msg("claude", "ask", 1080, [("reply 2: text, the answer citing [p200]", f), ("no tool_use, so the loop ends", f)],
+        reply=True)
+    # the start: room above ask.py for where the sequence begins
+    OFF = 120
+    full, fd = canvas(img.height + OFF)
+    full.paste(img.crop((0, 0, W, 80)), (0, 0))
+    full.paste(img.crop((0, 80, W, img.height)), (0, 80 + OFF))
+    cx, cy = X["ask"], 118
+    fd.ellipse([cx - 14, cy - 14, cx + 14, cy + 14], fill=INK)
+    arrow(fd, cx, cy + 16, cx, 90 + OFF - 6)
+    fd.text((cx + 30, cy - 30), "start: the user runs", font=font(21), fill=INK)
+    fd.text((cx + 30, cy - 2), 'uv run ask.py "Which relay ... ?"', font=mono(19), fill=INK)
+    full.save(out)
+
+
 def flow_answer(out: Path) -> None:
     from PIL import Image
     img, d = canvas(740)
@@ -2027,7 +2091,7 @@ def flow_user_out(out: Path) -> None:
 FIGURES = [
     # the round trip
     ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
-    ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("flow-answer", flow_answer),
+    ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("agent-loop", agent_loop), ("flow-answer", flow_answer),
     ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini), ("point", point_fig),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
