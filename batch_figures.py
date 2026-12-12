@@ -13,6 +13,7 @@ INK = (40, 40, 40)
 TEXT_TOK = (255, 196, 120)      # the processor's text tokens
 CELL = (120, 170, 235)          # <|image_pad|>, one per cell
 PAD = (225, 225, 225)           # padding
+PIX = (150, 210, 200)           # pixel_values rows, one per patch
 R, G, B = (235, 120, 120), (120, 200, 130), (120, 150, 235)
 
 
@@ -248,10 +249,146 @@ def mixed_input(out: Path, page: Path) -> None:
     img.save(out)
 
 
+def payload_overview(out: Path, page: Path) -> None:
+    """Where the batch sits: page, processor, the batch (a dict of 4 tensors, shown as Python prints it), model."""
+    W, H = 1300, 700
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+    f, fs = font(36), font(30)
+    mono = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 26)
+
+    def arrow(x0, x1, y):
+        d.line([(x0, y), (x1 - 18, y)], fill=INK, width=4)
+        d.polygon([(x1 - 20, y - 13), (x1 - 20, y + 13), (x1, y)], fill=INK)
+
+    def box(x0, y0, x1, y1, lines, fill=(235, 235, 235)):
+        d.rectangle([x0, y0, x1, y1], fill=fill, outline=INK, width=3)
+        for k, line in enumerate(lines):
+            w = d.textlength(line, font=f)
+            d.text(((x0 + x1 - w) / 2, (y0 + y1) / 2 - 22 + (k - (len(lines) - 1) / 2) * 46), line, font=f, fill=INK)
+
+    # Top row: page -> processor -> batch -> model -> vectors.
+    thumb = Image.open(page).convert("RGB")
+    thumb = thumb.resize((120, int(120 * thumb.height / thumb.width)))
+    img.paste(thumb, (20, 40))
+    d.rectangle([20, 40, 140, 40 + thumb.height], outline=INK, width=2)
+    d.text((20, 50 + thumb.height), "page 200", font=fs, fill=INK)
+    cy = 40 + thumb.height // 2
+    arrow(150, 215, cy)
+    box(220, cy - 55, 450, cy + 55, ["processor"])
+    arrow(455, 520, cy)
+    box(525, cy - 55, 775, cy + 55, ["batch"], fill=CELL)
+    arrow(780, 845, cy)
+    box(850, cy - 55, 1040, cy + 55, ["model"])
+    arrow(1045, 1110, cy)
+    d.text((1115, cy - 40), "755", font=f, fill=INK)
+    d.text((1115, cy + 2), "vectors", font=f, fill=INK)
+
+    # Below: the batch, as Python prints its tensors' shapes.
+    y0 = 300
+    d.line([(650, cy + 55), (650, y0 - 10)], fill=INK, width=2)
+    d.text((20, y0), "the batch: a BatchFeature, a dictionary-like object holding 4 tensors, in memory", font=fs, fill=INK)
+    code = ["{",
+            "  'input_ids':      torch.Size([1, 755]),",
+            "  'attention_mask': torch.Size([1, 755]),",
+            "  'pixel_values':   torch.Size([1, 2976, 1176]),",
+            "  'image_grid_thw': torch.Size([1, 3])",
+            "}"]
+    d.rectangle([20, y0 + 50, 1280, y0 + 60 + 44 * len(code)], fill=(200, 220, 250), outline=INK, width=2)
+    for k, line in enumerate(code):
+        d.text((40, y0 + 62 + k * 44), line, font=mono, fill=INK)
+    img.save(out)
+
+
+def payload(out: Path, page: Path) -> None:
+    """The batch in detail: its four tensors, drawn to show their shapes."""
+    W, H = 1300, 1040
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+    f, fs = font(40), font(32)
+    mono = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 28)
+
+    def label(x, y, name, shape):
+        d.text((x, y), name, font=ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 34), fill=INK)
+        w = d.textlength(name, font=ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 34))
+        d.text((x + w + 20, y + 2), shape, font=fs, fill=INK)
+
+    # Left: the batch, the dictionary these four tensors are in.
+    ty, th = 420, 120
+    d.rectangle([20, ty, 230, ty + th], fill=CELL, outline=INK, width=3)
+    centered(d, (20, ty, 230, ty + th), "batch", f)
+    d.text((20, ty + th + 12), "a dictionary of", font=fs, fill=INK)
+    d.text((20, ty + th + 52), "4 tensors", font=fs, fill=INK)
+    # Arrow and bracket into the batch.
+    ay = ty + th // 2
+    d.line([(240, ay), (295, ay)], fill=INK, width=4)
+    d.polygon([(295, ay - 14), (295, ay + 14), (317, ay)], fill=INK)
+    X0, X1 = 340, 1285
+    d.line([(X0 - 10, 30), (X0 - 10, H - 30)], fill=INK, width=3)
+
+    # input_ids
+    y = 30
+    label(X0, y, "input_ids", "[1, 755]: 755 token ids")
+    y += 55
+    segs = [(150, TEXT_TOK, "4 ids"), (X1 - X0 - 300, CELL, "151655 <|image_pad|>, 744 times"), (150, TEXT_TOK, "7 ids")]
+    x = X0
+    for w, color, text in segs:
+        d.rectangle([x, y, x + w, y + 60], fill=color, outline=INK, width=2)
+        fnt = mono if "<|" in text else fs
+        tw = d.textlength(text, font=fnt)
+        d.text((x + (w - tw) / 2, y + 14), text, font=fnt, fill=INK)
+        x += w
+    d.text((X0, y + 70), "151644, 872, 198, 151652, 151655, …, 151655, 151653, 74785, …", font=font(30), fill=INK)
+
+    # attention_mask
+    y += 145
+    label(X0, y, "attention_mask", "[1, 755]: 1 or 0 each")
+    y += 55
+    d.rectangle([X0, y, X1, y + 60], fill=(235, 235, 235), outline=INK, width=2)
+    t = "1  1  1  1  1  1  1  …  1  1  1  1  1  1  1"
+    d.text((X0 + (X1 - X0 - d.textlength(t, font=mono)) / 2, y + 14), t, font=mono, fill=INK)
+
+    # pixel_values
+    y += 110
+    label(X0, y, "pixel_values", "[1, 2976, 1176]: 2,976 rows of 1,176 numbers")
+    y += 55
+    gh, rh = 260, 46
+    d.rectangle([X0, y, X1, y + gh], fill=PIX, outline=INK, width=2)
+    for k in range(1, 12):
+        yy = y + rh + (k - 1) * (gh - rh) / 11
+        d.line([(X0, yy), (X1, yy)], fill=INK, width=1)
+    d.rectangle([X0, y, X1, y + rh], fill=(210, 238, 232), outline=INK, width=2)
+    d.text((X0 + 12, y + 8), "row 0:  1.7260  1.7844  1.8719  1.9303  …", font=font(30), fill=INK)
+    d.text((X0, y + gh + 10), "a row: 14 × 14 pixels × 3 colors × 2 frames = 1,176 numbers", font=font(30), fill=INK)
+
+    # image_grid_thw
+    y += gh + 70
+    label(X0, y, "image_grid_thw", "[1, 3]")
+    y += 55
+    for k, (v, name) in enumerate([("1", "time"), ("62", "patches down"), ("48", "across")]):
+        bx = X0 + k * 340
+        d.rectangle([bx, y, bx + 100, y + 60], fill=(235, 235, 235), outline=INK, width=2)
+        tw = d.textlength(v, font=fs)
+        d.text((bx + (100 - tw) / 2, y + 12), v, font=fs, fill=INK)
+        d.text((bx + 110, y + 14), name, font=font(30), fill=INK)
+    for j, (color, lab) in enumerate([(TEXT_TOK, "text around the image"), (CELL, "<|image_pad|>: one per cell"), (PIX, "one row per patch")]):
+        kx, ky = (X0, H - 95) if j == 0 else (X0 + 450, H - 95) if j == 1 else (X0, H - 50)
+        d.rectangle([kx, ky, kx + 36, ky + 36], fill=color, outline=INK, width=2)
+        if "<|" in lab:
+            tok, rest = lab.split(":", 1)
+            d.text((kx + 50, ky + 4), tok, font=mono, fill=INK)
+            d.text((kx + 50 + d.textlength(tok, font=mono), ky + 2), ":" + rest, font=font(28), fill=INK)
+        else:
+            d.text((kx + 50, ky + 2), lab, font=font(28), fill=INK)
+    img.save(out)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
     out.mkdir(parents=True, exist_ok=True)
     tokens(out / "ch00-tokens.png")
+    payload_overview(out / "ch00-payload-overview.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
+    payload(out / "ch00-payload.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
     mixed_input(out / "ch00-mixed-input.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
     batch_rows(out / "ch00-batch-rows.png")
     patch_row(out / "ch00-patch-row.png")
