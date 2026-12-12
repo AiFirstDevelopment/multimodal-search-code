@@ -1,4 +1,4 @@
-"""Draw the figures for the book's Tensors chapter: a tiny example of two pages of 3 vectors of 4 numbers and a query
+"""Draw the figures for the book's Tensors chapter: a tiny example of two pages of 3 vectors of 4 elements and a query
 of 2 vectors, each operation on it, then the real shapes of page 200's batch, the model's output and its score.
 
 uv run tensor_figures.py <out-dir>
@@ -24,7 +24,7 @@ LIGHT_ORANGE = (255, 228, 190)
 RED = (210, 30, 30)
 W = 1300
 
-# The tiny example: 2 pages, each 3 vectors of 4 numbers, and a query of 2 vectors of 4 numbers.
+# The tiny example: 2 pages, each 3 vectors of 4 elements, and a query of 2 vectors of 4 elements.
 PAGES = [[[1, 1, 0, 0], [0, 0, 1, 2], [2, 0, 2, 0]],
          [[0, 1, 1, 0], [1, 0, 0, 1], [0, 2, 0, 1]]]
 QUERY = [[1, 0, 2, 0], [0, 1, 0, 1]]
@@ -47,7 +47,7 @@ def text_c(d, cx, cy, text, f, fill=INK):
 
 
 def grid(d, x, y, values, cell, colors, f, cw=None):
-    """A matrix of numbers. colors is one color or a function (r, c) -> color. Returns its right and bottom edges."""
+    """A matrix of elements. colors is one color or a function (r, c) -> color. Returns its right and bottom edges."""
     cw = cw or cell
     for r, row in enumerate(values):
         for c, v in enumerate(row):
@@ -93,11 +93,11 @@ def label_arrow(d, x0, y0, x1, y1, text, tx, ty, color, f):
 
 
 def dims(out: Path) -> None:
-    """A scalar, a vector and a matrix: 0, 1 and 2 axes, each axis arrowed and numbered."""
+    """A scalar, a vector and a matrix: 0, 1 and 2 axes, each axis arrowed and indexed."""
     img, d = canvas(470)
     f, fs, fn = font(38), font(30), font(34)
     c = 60
-    d.text((40, 20), "a single number", font=f, fill=INK)
+    d.text((40, 20), "scalar", font=f, fill=INK)
     grid(d, 90, 150, [[7]], c, ORDINARY, fn)
     d.text((40, 390), "0 axes", font=f, fill=INK)
 
@@ -166,12 +166,12 @@ def stack_fig(out: Path) -> None:
     grid(d, bx, by, PAGES[0], c, CELL, fn)
     label_arrow(d, bx - 15, by - 10, bx + off - 15, by - off - 10, "axis 0: 2", bx - 150, by - off - 40, A0, fs)
     d.text((bx - 10, by + 3 * c + 30), "shape [2, 3, 4]", font=mono(34), fill=INK)
-    d.text((40, 420), "axis 0 picks a matrix (2), axis 1 a row (3), axis 2 a number (4)", font=fs, fill=INK)
+    d.text((40, 420), "axis 0 picks a matrix (2), axis 1 a row (3), axis 2 an element (4)", font=fs, fill=INK)
     img.save(out)
 
 
 def numel(out: Path) -> None:
-    """The number of elements: 2 matrices × 3 rows × 4 numbers = 24."""
+    """The number of elements: 2 matrices × 3 rows × 4 elements = 24."""
     img, d = canvas(420)
     fs, fn = font(32), font(28)
     c = 48
@@ -185,7 +185,7 @@ def numel(out: Path) -> None:
                 d.rectangle([x0, y0, x0 + c, y0 + c], fill=PAGE_LIGHT[p], outline=INK, width=2)
                 text_c(d, x0 + c / 2, y0 + c / 2, str(k), fn)
         text_c(d, x + 2 * c, 50, f"matrix {p}", fs)
-    d.text((40, 260), "each square numbered once: 24 squares", font=fs, fill=INK)
+    d.text((40, 260), "each square counted once: 24 squares", font=fs, fill=INK)
     d.text((40, 320), "2 × 3 × 4 = 24 elements", font=font(36), fill=INK)
     img.save(out)
 
@@ -252,7 +252,7 @@ def reshape_rule(out: Path) -> None:
 
 
 def view_copy(out: Path) -> None:
-    """A view shares the original's numbers in memory; a copy has its own."""
+    """A view shares the original's elements in memory; a copy has its own."""
     img, d = canvas(560)
     f, fs, fn = font(34), font(30), font(28)
     c = 50
@@ -272,7 +272,7 @@ def view_copy(out: Path) -> None:
 
 
 def scalar_mul(out: Path) -> None:
-    """pages[0] * 2: the number applied to every element."""
+    """pages[0] * 2: the scalar applied to every element."""
     img, d = canvas(320)
     f, fn = font(36), font(34)
     c = 60
@@ -421,7 +421,7 @@ def max_only(out: Path) -> None:
 
 
 def sum_only(out: Path) -> None:
-    """sum() with no axis: every element added, one number."""
+    """sum() with no axis: every element added, one scalar."""
     img, d = canvas(330)
     fn = font(36)
     c = 80
@@ -508,7 +508,7 @@ def real_grid(out: Path) -> None:
     d.rectangle([l - 6, t - 4, r + 6, b + 4], fill="white", outline=RED, width=2)
     d.text((lx, ly), "grid[6, 9]", font=mono(26), fill=RED)
     tx = 720
-    for k, line in enumerate(["each square: one vector", "of 128 numbers", "",
+    for k, line in enumerate(["each square: one vector", "of 128 elements", "",
                               "grid[6, 9] is vector 157:", "157 - 4 = 153", "153 = 6 × 24 + 9", "",
                               "its visual token covers K7"]):
         d.text((tx, 140 + k * 48), line, font=f, fill=RED if k in (3, 7) else INK)
@@ -566,7 +566,7 @@ def memory(out: Path) -> None:
         d.text((40, y + 10), f"{name}, {b} bytes", font=fs, fill=INK)
         d.rectangle([330, y, 330 + gb * unit * 0.75, y + 60], fill=col, outline=INK, width=2)
         d.text((340 + gb * unit * 0.75, y + 12), f"{gb:.1f} GB", font=f, fill=INK)
-    d.text((40, 270), "2,209,182,336 parameters × bytes per number", font=fs, fill=INK)
+    d.text((40, 270), "2,209,182,336 parameters × bytes per parameter", font=fs, fill=INK)
     img.save(out)
 
 
@@ -651,7 +651,7 @@ def meaning_output(out: Path) -> None:
     d.text((x0 + w + 20, y0 + h / 2 - 20), "which position", font=fs, fill=A0)
     d.text((x0 + w + 20, y0 + h / 2 + 20), "(a token of text or image)", font=fs, fill=A0)
     double_arrow(d, x0, y0 + h + 25, x0 + w, y0 + h + 25, A1)
-    d.text((x0 - 20, y0 + h + 45), "axis 1, 128: which number", font=fs, fill=A1)
+    d.text((x0 - 20, y0 + h + 45), "axis 1, 128: which element", font=fs, fill=A1)
     d.text((x0 - 20, y0 + h + 85), "of the position's vector", font=fs, fill=A1)
     # four pages
     bx, by, bw, bh, off = 840, 200, 220, 380, 36
@@ -664,7 +664,7 @@ def meaning_output(out: Path) -> None:
     d.text((620, by - 20), "axis 0, 4:", font=fs, fill=A2)
     d.text((620, by + 20), "which page", font=fs, fill=A2)
     d.text((700, by + bh + 20), "axis 1, 755: which position", font=fs, fill=A0)
-    d.text((700, by + bh + 60), "axis 2, 128: which number", font=fs, fill=A1)
+    d.text((700, by + bh + 60), "axis 2, 128: which element", font=fs, fill=A1)
     img.save(out)
 
 
@@ -683,7 +683,7 @@ def meaning_input(out: Path) -> None:
         d.text((x + 10, 90), v, font=mono(26), fill=INK)
         x += w + 6
     double_arrow(d, 40, 155, x - 6, 155, A0)
-    d.text((40, 170), "axis 0, 755: which position; each number is a token id", font=fs, fill=A0)
+    d.text((40, 170), "axis 0, 755: which position; each element is a token id", font=fs, fill=A0)
 
     d.text((40, 260), "pixel_values: [2976, 1176]", font=mf, fill=INK)
     px, py, pw, ph = 60, 320, 420, 200
@@ -758,11 +758,11 @@ def batching(out: Path) -> None:
 
 
 def storage(out: Path) -> None:
-    """The [2, 3, 4] tensor's 24 numbers in one contiguous row of memory, and the steps (strides) between them."""
+    """The [2, 3, 4] tensor's 24 elements in one contiguous row of memory, and the steps (strides) between them."""
     img, d = canvas(520)
     fs, fn = font(30), font(26)
     c = 50
-    d.text((40, 20), "pages in memory: 24 numbers of one dtype, one after another", font=font(32), fill=INK)
+    d.text((40, 20), "pages in memory: 24 elements of one dtype, one after another", font=font(32), fill=INK)
     flat = [v for page in PAGES for row in page for v in row]
     for k, v in enumerate(flat):
         x, y = 40 + (k % 24) * c, 110
@@ -772,8 +772,8 @@ def storage(out: Path) -> None:
     text_c(d, 40 + 6 * c, 190, "page 0", fs)
     text_c(d, 40 + 18 * c, 190, "page 1", fs)
     d.text((40, 250), "pages.stride() = (12, 4, 1): the steps through memory", font=mono(28), fill=INK)
-    for k, (step, what, col) in enumerate([(12, "next page", A0), (4, "next vector", A1), (1, "next number", A2)]):
-        d.text((40, 310 + k * 50), f"axis {k}: {step} number{'s' if step > 1 else ''} ahead = the {what}", font=fs, fill=col)
+    for k, (step, what, col) in enumerate([(12, "next page", A0), (4, "next vector", A1), (1, "next element", A2)]):
+        d.text((40, 310 + k * 50), f"axis {k}: {step} element{'s' if step > 1 else ''} ahead = the {what}", font=fs, fill=col)
     img.save(out)
 
 
@@ -810,14 +810,14 @@ def matmul_cos(out: Path) -> None:
     d.text((40, 340), f"max of each row: q0 points closest to v{best[0]}, q1 to v{best[1]}", font=fs, fill=INK)
     d.text((40, 390), f"sum of the maxima: {cs[0, best[0]]:.3f} + {cs[1, best[1]]:.3f} = "
                       f"{cs.max(axis=1).sum():.3f}, page 0's MaxSim", font=fs, fill=INK)
-    d.text((40, 470), "q0 and v2 have 4 numbers each; they are drawn in the flat plane the two of them span,",
+    d.text((40, 470), "q0 and v2 have 4 elements each; they are drawn in the flat plane the two of them span,",
            font=font(28), fill=INK)
     d.text((40, 510), "where the angle between them is the same", font=font(28), fill=INK)
     img.save(out)
 
 
 def reshape(out: Path) -> None:
-    """12 numbers in a row, reshaped to 3 rows of 4: the same numbers in the same order."""
+    """12 elements in a row, reshaped to 3 rows of 4: the same elements in the same order."""
     img, d = canvas(620)
     f, fn = font(36), font(36)
     colors = [CELL, TEXT_TOK, G]
@@ -828,8 +828,8 @@ def reshape(out: Path) -> None:
     d.text((330, 225), ".reshape(3, 4)", font=mono(34), fill=INK)
     grid(d, 40, 320, [list(range(r * 4, r * 4 + 4)) for r in range(3)], c, lambda r, k: colors[r], fn)
     tx = 40 + 4 * c + 60
-    for k, line in enumerate(["shape [3, 4]: the same 12 numbers,", "filled row by row:",
-                              "the last axis changes fastest.", "", "No number moves or changes;",
+    for k, line in enumerate(["shape [3, 4]: the same 12 elements,", "filled row by row:",
+                              "the last axis changes fastest.", "", "No element moves or changes;",
                               "only the shape does."]):
         d.text((tx, 330 + k * 46), line, font=font(34), fill=INK)
     img.save(out)
@@ -966,7 +966,7 @@ def real_batch(out: Path) -> None:
     d.text((340, y), "[1, 3]", font=fs, fill=INK)
     grid(d, 40, y + 50, [[1, 62, 48]], 70, ORDINARY, font(32), cw=90)
     d.text((340, y + 62), "1 patch along time, 62 down, 48 across", font=fs, fill=INK)
-    # pixel_values: 2,976 rows of 1,176 numbers, drawn to scale (2.53 : 1)
+    # pixel_values: 2,976 rows of 1,176 elements, drawn to scale (2.53 : 1)
     px0, py0 = 940, 80
     pw, ph = 230, int(230 * 2976 / 1176)
     if ph > 600:
@@ -976,7 +976,7 @@ def real_batch(out: Path) -> None:
         d.rectangle([px0, py0 + k, px0 + pw, py0 + min(k + 12, ph)], fill=LIGHT_BLUE if (k // 12) % 2 else CELL)
     d.rectangle([px0, py0, px0 + pw, py0 + ph], outline=INK, width=3)
     text_c(d, px0 + pw / 2, py0 + ph + 30, "[1, 2976, 1176]", fs)
-    text_c(d, px0 + pw / 2, py0 + ph + 70, "1,176 numbers across", fs)
+    text_c(d, px0 + pw / 2, py0 + ph + 70, "1,176 elements across", fs)
     d.text((px0 + pw + 10, py0 + ph / 2 - 60), "2,976", font=fs, fill=INK)
     d.text((px0 + pw + 10, py0 + ph / 2 - 20), "rows,", font=fs, fill=INK)
     d.text((px0 + pw + 10, py0 + ph / 2 + 20), "one a", font=fs, fill=INK)
@@ -988,7 +988,7 @@ def real_batch(out: Path) -> None:
 
 
 def pixel_row(out: Path) -> None:
-    """One row of pixel_values, 1,176 numbers, reshaped to [3, 2, 14, 14]: color, frame, down, across."""
+    """One row of pixel_values, 1,176 elements, reshaped to [3, 2, 14, 14]: color, frame, down, across."""
     img, d = canvas(700)
     f, fs = font(36), font(30)
     d.text((40, 20), "pixel_values[0, 0]: shape [1176]", font=f, fill=INK)
@@ -1160,10 +1160,10 @@ def block_axes(out: Path) -> None:
     d.text((40, y + 110), "which vector?", font=fs, fill=A1)
     # axis 2: across
     double_arrow(d, x + 10, y + 3 * c + 30, x + 4 * c - 10, y + 3 * c + 30, A2)
-    d.text((x - 10, y + 3 * c + 50), "axis 2, size 4: which number?", font=fs, fill=A2)
+    d.text((x - 10, y + 3 * c + 50), "axis 2, size 4: which element?", font=fs, fill=A2)
     shape_text(d, 40, 650, [("shape [", INK), ("2", A0), (", ", INK), ("3", A1), (", ", INK), ("4", A2), ("]", INK)],
                mono(44))
-    d.text((520, 660), "the numbers: page 0 on the front face", font=fs, fill=INK)
+    d.text((520, 660), "the elements: page 0 on the front face", font=fs, fill=INK)
     img.save(out)
 
 
@@ -1183,7 +1183,7 @@ def block_index(out: Path) -> None:
     d.text((o1x + 4 * c + STEP[0] + 15, o1y + STEP[1] + 80), "cut out", font=fs, fill=INK)
     d.text((x, y + 3 * c + 25), "page 0 stays in place", font=fs, fill=INK)
     crossed(d, x, 670, [("[", 0), ("2", 1), (", 3, 4]", 0)], mono(40))
-    # the result: a flat [3, 4] matrix, page 1's numbers
+    # the result: a flat [3, 4] matrix, page 1's elements
     rx, ry = 940, 400
     arrow(d, 800, ry + 1.5 * c, rx - 30, ry + 1.5 * c)
     flat(d, rx, ry, PAGES[1], c, ORDINARY, fn)
@@ -1194,7 +1194,7 @@ def block_index(out: Path) -> None:
 
 
 def block_max(out: Path) -> None:
-    """pages.max(dim=1): the block squashed flat along axis 1, keeping each column's highest number."""
+    """pages.max(dim=1): the block squashed flat along axis 1, keeping each column's highest element."""
     img, d = canvas(640)
     fs, fn = font(32), font(32)
     c = 70
@@ -1211,7 +1211,7 @@ def block_max(out: Path) -> None:
     d.text((x, y + 3 * c + 25), "[2, 3, 4]", font=mono(36), fill=INK)
     d.text((x, y + 3 * c + 75), "axis 1 (which vector?) is squashed;", font=fs, fill=A1)
     d.text((x, y + 3 * c + 115), "yellow: page 0's highest in each column", font=fs, fill=INK)
-    # the result: a sheet 2 pages deep and 4 numbers across, its numbers on its top face
+    # the result: a sheet 2 pages deep and 4 elements across, its elements on its top face
     rx, ry = 690, 400
     arrow(d, 530, 330, rx - 20, 330)
     M = P.max(axis=1)
@@ -1244,7 +1244,7 @@ def block_broadcast(out: Path) -> None:
     lens = [[[f"{L[p][r]:.2f}"] for r in range(3)] for p in range(2)]
     d.text((40, 20), "lengths = pages.float().norm(dim=2, keepdim=True)", font=mono(32), fill=INK)
     y = 260
-    # the thin slice: one number per vector
+    # the thin slice: one element per vector
     sx = 60
     block(d, sx, y, 2, 3, 1, c, STEP, lambda p, r, k: ORDINARY, front=[[row for row in lens[0]]], vals_font=fv)
     d.text((sx - 20, y + 3 * c + 30), "[2, 3, 1]", font=mono(34), fill=INK)
@@ -1378,7 +1378,7 @@ if __name__ == "__main__":
     for i, cases in enumerate([
             [("pages[1]", "[3, 4]", lambda p, r, k: p == 1),
              ("pages[1, 2]", "[4]", lambda p, r, k: p == 1 and r == 2),
-             ("pages[1, 2, 3]", "[ ]   (the number 1)", lambda p, r, k: p == 1 and r == 2 and k == 3)],
+             ("pages[1, 2, 3]", "[ ]   (the scalar 1)", lambda p, r, k: p == 1 and r == 2 and k == 3)],
             [("pages[:, 0]", "[2, 4]", lambda p, r, k: r == 0)],
             [("pages[0, 1:3]", "[2, 4]", lambda p, r, k: p == 0 and r in (1, 2))]]):
         name = ["index-int", "index-colon", "index-slice"][i]

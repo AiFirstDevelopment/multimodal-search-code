@@ -67,13 +67,13 @@ def batch_rows(out: Path) -> None:
 
 
 def patch_row(out: Path) -> None:
-    """How pixel_values is laid out: the row order of patches, and the 1,176 numbers in one row."""
+    """How pixel_values is laid out: the row order of patches, and the 1,176 elements in one row."""
     W, H = 1300, 820
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
     f, fs = font(40), font(34)
 
-    # Top: the top-left corner of the patch grid, 3 cells across and 2 down, each patch labelled with its row number.
+    # Top: the top-left corner of the patch grid, 3 cells across and 2 down, each patch labelled with its row index.
     d.text((20, 15), "row of pixel_values for each patch (top-left corner)", font=f, fill=INK)
     P, gx, gy = 95, 20, 80
     for cr in range(2):
@@ -92,9 +92,9 @@ def patch_row(out: Path) -> None:
                               "the next row of visual", "tokens starts at row 96", "(24 visual tokens × 4)"]):
         d.text((tx, gy + 10 + k * 50), line, font=fs, fill=INK)
 
-    # Bottom: one row, 1,176 numbers, in the order the processor writes them.
+    # Bottom: one row, 1,176 elements, in the order the processor writes them.
     y = 560
-    d.text((20, y - 60), "one row: 1,176 numbers", font=f, fill=INK)
+    d.text((20, y - 60), "one row: 1,176 elements", font=f, fill=INK)
     runs = [("red", "1", R), ("red", "2", R), ("green", "1", G), ("green", "2", G), ("blue", "1", B), ("blue", "2", B)]
     x, w = 20, 210
     for color_name, frame, color in runs:
@@ -166,7 +166,7 @@ def tokens(out: Path) -> None:
 
 
 def mixed_input(out: Path, page: Path) -> None:
-    """One page's input: the words and markers as token ids, the image as pixel numbers, joined at the placeholders."""
+    """One page's input: the words and markers as token ids, the image as pixel values, joined at the placeholders."""
     W, H = 1300, 1080
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -189,15 +189,15 @@ def mixed_input(out: Path, page: Path) -> None:
         else:
             d.polygon([(x1 - 16, y1 - 10), (x1 - 16, y1 + 10), (x1, y1)], fill=INK)
 
-    # Top: the image's own path, as numbers.
-    d.text((20, 20), "the image: pixel numbers", font=f, fill=INK)
+    # Top: the image's own path, as pixel values.
+    d.text((20, 20), "the image: pixel values", font=f, fill=INK)
     thumb = Image.open(page).convert("RGB")
     thumb = thumb.resize((180, int(180 * thumb.height / thumb.width)))
     img.paste(thumb, (20, 90))
     d.rectangle([20, 90, 200, 90 + thumb.height], outline=INK, width=2)
     d.text((20, 100 + thumb.height), "page 200", font=fs, fill=INK)
     arrow(210, 200, 290, 200)
-    box(295, 140, 640, 260, "pixel_values\n2,976 rows of numbers", CELL)
+    box(295, 140, 640, 260, "pixel_values\n2,976 rows of values", CELL)
     arrow(645, 200, 725, 200)
     box(730, 140, 1060, 260, "vision encoder", (230, 230, 230))
     arrow(895, 265, 895, 330)
@@ -350,7 +350,7 @@ def payload(out: Path, page: Path) -> None:
 
     # pixel_values
     y += 110
-    label(X0, y, "pixel_values", "[1, 2976, 1176]: 2,976 rows of 1,176 numbers")
+    label(X0, y, "pixel_values", "[1, 2976, 1176]: 2,976 rows of 1,176 elements")
     y += 55
     gh, rh = 260, 46
     d.rectangle([X0, y, X1, y + gh], fill=PIX, outline=INK, width=2)
@@ -359,7 +359,7 @@ def payload(out: Path, page: Path) -> None:
         d.line([(X0, yy), (X1, yy)], fill=INK, width=1)
     d.rectangle([X0, y, X1, y + rh], fill=(210, 238, 232), outline=INK, width=2)
     d.text((X0 + 12, y + 8), "row 0:  1.7260  1.7844  1.8719  1.9303  …", font=font(30), fill=INK)
-    d.text((X0, y + gh + 10), "a row: 14 × 14 pixels × 3 colors × 2 frames = 1,176 numbers", font=font(30), fill=INK)
+    d.text((X0, y + gh + 10), "a row: 14 × 14 pixels × 3 colors × 2 frames = 1,176 elements", font=font(30), fill=INK)
 
     # image_grid_thw
     y += gh + 70

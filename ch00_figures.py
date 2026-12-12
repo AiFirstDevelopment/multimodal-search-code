@@ -162,7 +162,7 @@ def template(out: Path) -> None:
 
 
 def instruction_change(out: Path, vectors: dict) -> None:
-    """For each of the 11 text tokens of visual_prompt_prefix, the largest difference in any of its 128 numbers across the images."""
+    """For each of the 11 text tokens of visual_prompt_prefix, the largest difference in any of its 128 elements across the images."""
     names = ["<|im_start|>", "user", "line break", "<|vision_start|>",
              "<|vision_end|>", "Describe", " the", " image", ".", "<|im_end|>", "<|endoftext|>"]
     idx = [0, 1, 2, 3, -7, -6, -5, -4, -3, -2, -1]
@@ -174,7 +174,7 @@ def instruction_change(out: Path, vectors: dict) -> None:
     H = 120 + row * 11 + 40
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    text(d, (20, 20), f"largest difference in any of the 128 numbers, across the {len(vectors)} images", 34)
+    text(d, (20, 20), f"largest difference in any of the 128 elements, across the {len(vectors)} images", 34)
     lx, bx, bw = 20, 420, 640
     top = max(vals)
     for k, (name, i, v) in enumerate(zip(names, idx, vals)):
@@ -204,7 +204,7 @@ def point_figure(out: Path, payload: dict) -> None:
     d.rectangle([px0, py0, px1, py1], outline=INK, width=3)
     text(d, (px0 + 20, py0 + 15), "Qdrant point", 38)
     text(d, (px0 + 20, py0 + 80), "id: 200", 34)
-    text(d, (px0 + 20, py0 + 135), "vectors: 755, of 128 numbers each", 34)
+    text(d, (px0 + 20, py0 + 135), "vectors: 755, of 128 elements each", 34)
     d.line([(px0 + 20, py0 + 200), (px1 - 20, py0 + 200)], fill=(190, 190, 190), width=2)
     text(d, (px0 + 20, py0 + 215), "payload:", 34)
     doc = payload["document"]
