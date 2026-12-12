@@ -1804,7 +1804,7 @@ def stack(d, sx, sy, lines, w=250, h=80):
         text_c(d, sx + w / 2, sy + h / 2 + (i - (n - 1) / 2) * 30, t, font(22))
 
 
-STORED = ["one point per page:", "its vectors (755 on a", "handbook page) and", "its payload"]
+STORED = ["one record (a point)", "per page: its vectors", "(755 on a handbook", "page) and its payload"]
 
 
 def flow_ingest_user(out: Path) -> None:
