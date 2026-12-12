@@ -1,0 +1,16 @@
+$ uv run tensor_timing.py
+
+date     2026-12-12 03:03 UTC
+machine  Darwin arm64, macOS 26.5.2, torch 2.15.0
+timings  the fastest of 3 runs (loop, model) or 5 runs (multiplication), after one warm-up run
+
+query [24, 128], page 200 [755, 128]: 24 x 755 = 18,120 dot products
+python loop of dot products, cpu       36.291 ms
+one matrix multiplication, cpu          0.013 ms
+one matrix multiplication, mps          0.214 ms
+same [24, 755] table both ways     True
+
+4 pages, each 1,200 x 1,533: n184.jpg, n200.jpg, n201.jpg, n307.jpg
+batch of 4: input_ids [4, 755], pixel_values [4, 2976, 1176]
+model, 4 calls of 1 page, mps           9.870 s
+model, 1 call of 4 pages, mps           9.382 s
