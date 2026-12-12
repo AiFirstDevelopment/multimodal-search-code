@@ -1140,23 +1140,48 @@ def shape_text(d, x, y, parts, f):
 STEP = (54, -40)
 
 
-def example(out: Path) -> None:
-    """The running example: page 0, page 1 and the query, every value shown, each row one vector."""
-    img, d = canvas(520)
-    ft, fl, fn = font(34), font(30), font(32)
-    c = 56
-    parts = [("page 0", PAGES[0], CELL, "v"), ("page 1", PAGES[1], TEXT_TOK, "v"), ("query", QUERY, SPECIAL, "q")]
-    x = 90
-    for title, vals, color, tag in parts:
-        text_c(d, x + 2 * c, 70, title, ft)
-        grid(d, x, 110, vals, c, color, fn)
-        for r in range(len(vals)):
-            text_c(d, x - 32, 110 + r * c + c / 2, f"{tag}{r}", fl)
-        text_c(d, x + 2 * c, 110 + 3 * c + 45, f"{len(vals)} vectors", fl)
-        text_c(d, x + 2 * c, 110 + 3 * c + 85, "of 4 values", fl)
-        x += 4 * c + 170
-    d.text((90, 440), "each row is one vector; the search compares the query's vectors with each page's",
-           font=fl, fill=INK)
+def example(out: Path, pages_dir: Path) -> None:
+    """The running example from real pages: pages 200 and 67 of the scan, each cut into 3 strips, a vector of 4 values
+    per strip; the question "start relay", a vector per word. The values are made up, small enough to draw."""
+    img, d = canvas(1180)
+    ft, fl, fn = font(32), font(28), font(30)
+    c = 54
+    th_w = 250
+    y = 60
+    for p, (name, title) in enumerate([("n200.jpg", "page 0: page 200 of the scan"),
+                                        ("n067.jpg", "page 1: page 67 of the scan")]):
+        im = Image.open(pages_dir / name).convert("RGB")
+        th_h = int(im.height * th_w / im.width)
+        im = im.resize((th_w, th_h))
+        d.text((60, y), title, font=ft, fill=INK)
+        top = y + 50
+        img.paste(im, (60, top))
+        strip = th_h / 3
+        gx, gy = 640, top + (th_h - 3 * c) / 2
+        for r in range(3):
+            y0, y1 = top + r * strip, top + (r + 1) * strip
+            d.rectangle([60, y0, 60 + th_w, y1], outline=PAGE_COLOR[p] if p else (40, 100, 200), width=5)
+            text_c(d, 60 + th_w + 40, (y0 + y1) / 2, f"v{r}", fl)
+            arrow(d, 60 + th_w + 70, (y0 + y1) / 2, gx - 20, gy + r * c + c / 2, width=2)
+        grid(d, gx, gy, PAGES[p], c, PAGE_COLOR[p], fn)
+        d.text((gx + 4 * c + 30, gy + 20), "3 strips,", font=fl, fill=INK)
+        d.text((gx + 4 * c + 30, gy + 60), "3 vectors", font=fl, fill=INK)
+        d.text((gx + 4 * c + 30, gy + 100), "of 4 values", font=fl, fill=INK)
+        y = top + th_h + 50
+    # the query
+    d.text((60, y), "query: the question \"start relay\"", font=ft, fill=INK)
+    qy = y + 60
+    for r, word in enumerate(["start", "relay"]):
+        cy = qy + r * c + c / 2
+        w = d.textlength(word, font=fn)
+        d.rectangle([60, cy - 22, 60 + w + 24, cy + 22], fill=(240, 235, 250), outline=INK, width=2)
+        d.text((72, cy - 18), word, font=fn, fill=INK)
+        text_c(d, 60 + th_w + 40, cy, f"q{r}", fl)
+        arrow(d, 60 + w + 34, cy, 60 + th_w + 15, cy, width=2)
+        arrow(d, 60 + th_w + 70, cy, 620, cy, width=2)
+    grid(d, 640, qy, QUERY, c, SPECIAL, fn)
+    d.text((640 + 4 * c + 30, qy + 10), "2 words,", font=fl, fill=INK)
+    d.text((640 + 4 * c + 30, qy + 50), "2 vectors of 4 values", font=fl, fill=INK)
     img.save(out)
 
 
@@ -1374,7 +1399,7 @@ def block_score(out: Path) -> None:
 if __name__ == "__main__":
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, fn in [("example", example), ("dims", dims), ("shape", shape_fig), ("scalar-shape", scalar_shape), ("stack", stack_fig),
+    for name, fn in [("dims", dims), ("shape", shape_fig), ("scalar-shape", scalar_shape), ("stack", stack_fig),
                      ("numel", numel), ("block-axes", block_axes), ("batch-axis", batch_axis), ("axis-ops", axis_ops),
                      ("meaning-input", meaning_input), ("meaning-output", meaning_output),
                      ("loop-vs-matmul", loop_vs_matmul), ("batching", batching), ("storage", storage),
@@ -1404,6 +1429,8 @@ if __name__ == "__main__":
         if len(sys.argv) > 2 and name not in sys.argv[2:]:
             continue
         index_cases(out / f"ch00t-{name}.png", cases, h=850 if len(cases) > 2 else 420)
+    if len(sys.argv) <= 2 or "example" in sys.argv[2:]:
+        example(out / "ch00t-example.png", Path(__file__).parent / "corpus/apollo-lm/pages")
     if len(sys.argv) <= 2 or "query-tokens" in sys.argv[2:] or "real-score" in sys.argv[2:]:
         from transformers import ColQwen2Processor
         proc = ColQwen2Processor.from_pretrained("vidore/colqwen2-v1.0-hf")
