@@ -1804,7 +1804,7 @@ def stack(d, sx, sy, lines, w=250, h=80):
         text_c(d, sx + w / 2, sy + h / 2 + (i - (n - 1) / 2) * 30, t, font(22))
 
 
-STORED = ["page"]
+STORED = ["page tensor"]
 
 
 def flow_ingest_user(out: Path) -> None:
@@ -1827,19 +1827,28 @@ def flow_ingest_user(out: Path) -> None:
 
 
 
+def badge(d, cx, cy, n):
+    """A step number, matching the numbered list under the figure."""
+    d.ellipse([cx - 20, cy - 20, cx + 20, cy + 20], fill=INK)
+    text_c(d, cx, cy, str(n), font(24), fill=(255, 255, 255))
+
+
 def flow_ingest(out: Path) -> None:
     img, d = canvas(640)
     title(d, "2. Ingestion: ingest.py embeds each page and upserts it into Qdrant")
     f = font(24)
     xs = row(d, 110, [("page 200", (255, 255, 255), 165), ("processor", PROG, 150), ("ColQwen2", GPU, 150),
-                      ("page 200's 755 vectors", CELL, 285)], f)
+                      ("page 200's tensor: 755 vectors", CELL, 360)], f)
     text_c(d, (xs[2][0] + xs[2][1]) / 2, 220, "on the Mac's GPU", font(22))
+    for n, x in ((1, xs[1][0]), (2, xs[2][0])):
+        badge(d, x, 110, n)
     qx0, qy0, qx1, qy1 = 520, 300, 1260, 600
     box(d, [qx0, qy0, qx1, qy1], DB, "Qdrant", f=font(26))
     vx = (xs[3][0] + xs[3][1]) / 2
     c = chip(d, vx, qy0, "upsert")
+    badge(d, c[0], c[1], 3)
     arrow(d, vx, 196, vx, c[1] - 4)
-    stack(d, 960, 420, STORED, w=250, h=140)
+    stack(d, 960, 445, STORED, w=250, h=90)
     d.line([(vx, c[3] + 4), (vx, 490)], fill=INK, width=3)
     arrow(d, vx, 490, 954, 490)
     img.save(out)
@@ -1861,17 +1870,20 @@ def flow_retrieve(out: Path) -> None:
            font=mono(20), fill=INK)
     f = font(24)
     xs = row(d, 140, [("the query string", (255, 255, 255), 200), ("processor", PROG, 150), ("ColQwen2", GPU, 150),
-                      ("the query string's 18 vectors", SPECIAL, 340)], f)
+                      ("the query string's tensor: 18 vectors", SPECIAL, 410)], f)
     text_c(d, (xs[2][0] + xs[2][1]) / 2, 250, "on the Mac's GPU", font(22))
+    for n, x in ((1, xs[0][0]), (2, xs[1][0])):
+        badge(d, x, 140, n)
     qx0, qy0, qx1, qy1 = 520, 330, 1260, 760
     box(d, [qx0, qy0, qx1, qy1], DB, "Qdrant", f=font(26))
     vx = (xs[3][0] + xs[3][1]) / 2
     c = chip(d, vx, qy0, "query_points")
+    badge(d, c[0], c[1], 3)
     arrow(d, vx, 226, vx, c[1] - 4)
     cb = [vx - 120, 460, vx + 40, 540]
     box(d, cb, (255, 255, 255), "MaxSim", f=f, tpos="mid")
     arrow(d, vx - 40, c[3] + 4, vx - 40, cb[1] - 6)
-    stack(d, 980, 430, STORED, w=240, h=140)
+    stack(d, 980, 455, STORED, w=240, h=90)
     arrow(d, 974, 500, cb[2] + 6, 500)
     arrow(d, vx - 40, cb[3] + 6, vx - 40, 650)
     d.line([(vx - 40, 650), (460, 650)], fill=INK, width=3)
