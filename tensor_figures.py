@@ -1874,7 +1874,7 @@ def flow_pages(out: Path) -> None:
 def flow_answer(out: Path) -> None:
     from PIL import Image
     img, d = canvas(740)
-    title(d, "6. Checking the answer, then the bounding box")
+    title(d, "6. Checking the answer, then highlighting it on the page")
     f = font(22)
     box(d, [60, 100, 760, 320], GPU, "Claude's answer", f=font(24))
     for i, t in enumerate(["The manual start of the descent engine is", "handled by relay K7. ... [p200]", "",
@@ -1885,13 +1885,13 @@ def flow_answer(out: Path) -> None:
     text_c(d, 410, 412, "ask.py checks: every sentence cites a page", f)
     text_c(d, 410, 446, "this run's tool calls returned", f)
     arrow(d, 410, 486, 410, 534)
-    box(d, [60, 540, 760, 690], (255, 255, 255), "", f=f)
-    for i, t in enumerate(["ask.py: ColQwen2 matches the words after", "Look for: to part of page 200; one bounding", "box around that part"]):
+    box(d, [60, 540, 760, 650], (255, 255, 255), "", f=f)
+    for i, t in enumerate(["ask.py highlights the answer on page 200:", "the words after Look for:"]):
         text_c(d, 410, 576 + i * 38, t, f)
     z = Image.open(ZOOM).convert("RGB").resize((330, 330))
     img.paste(z, (880, 360))
     d.rectangle([880, 360, 1210, 690], outline=INK, width=2)
-    arrow(d, 766, 615, 874, 615)
+    arrow(d, 766, 595, 874, 595)
     img.save(out)
 
 
@@ -1909,12 +1909,12 @@ def flow_user_out(out: Path) -> None:
             lines.append((" " * ind + w, col))
     h = 140 + len(lines) * 30
     img, d = canvas(max(h + 40, 640))
-    title(d, "7. Back to the user: the answer and page 200 with its bounding box")
+    title(d, "7. Back to the user: the answer, and page 200 with the answer highlighted")
     terminal(d, [60, 100, 880, 100 + 60 + len(lines) * 30], lines, f=mono(18))
     z = Image.open(ZOOM).convert("RGB").resize((320, 320))
     img.paste(z, (930, 100))
     d.rectangle([930, 100, 1250, 420], outline=INK, width=2)
-    for i, t in enumerate(["out/answer_p200_zoom.png,", "which ask.py opens: page 200", "zoomed in on the bounding box"]):
+    for i, t in enumerate(["out/answer_p200_zoom.png,", "which ask.py opens: page 200", "zoomed in on the highlighted answer"]):
         text_c(d, 1090, 450 + i * 30, t, font(20))
     img.save(out)
 
