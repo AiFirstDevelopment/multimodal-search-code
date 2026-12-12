@@ -1801,10 +1801,63 @@ def stack(d, sx, sy, lines, w=250, h=80):
                             fill=CELL, outline=INK, width=2)
     n = len(lines)
     for i, t in enumerate(lines):
-        text_c(d, sx + w / 2, sy + h / 2 + (i - (n - 1) / 2) * 30, t, font(22))
+        text_c(d, sx + w / 2, sy + h / 2 + (i - (n - 1) / 2) * 30, t, font(26 if i == 0 else 19))
 
 
-STORED = ["page tensor"]
+STORED = ["point", "page tensor + payload"]
+
+
+def point_fig(out: Path) -> None:
+    """What one point in pages holds: page 200's id, vectors and payload, read from Qdrant."""
+    from qdrant_client import QdrantClient
+    import os
+    p = QdrantClient(os.environ.get("QDRANT_URL", "http://localhost:6333")).retrieve(
+        "pages", [200], with_vectors=True)[0]
+    pl, vec = p.payload, p.vector
+    img, d = canvas(860)
+    title(d, "One point in pages: page 200 as stored in Qdrant")
+    box(d, [60, 90, 1240, 830], DB, f"point {p.id}", f=font(28))
+    f, m, note = font(24), mono(22), font(20)
+    # id
+    d.text((100, 150), "id", font=f, fill=INK)
+    d.text((300, 150), str(p.id), font=m, fill=INK)
+    d.text((620, 152), "the page number", font=note, fill=GRAY)
+    # vectors
+    d.text((100, 215), "vectors", font=f, fill=INK)
+    r, c = len(vec["cells"]), len(vec["cells"][0])
+    d.rounded_rectangle([300, 205, 580, 255], 8, fill=CELL, outline=INK, width=2)
+    text_c(d, 440, 230, f"page tensor [{r} x {c}]", font(21))
+    d.text((620, 218), "compared with the query's tensor", font=note, fill=GRAY)
+    small = len(vec["cells_small"])
+    d.text((300, 268), f"+ 2 smaller sets of vectors, used in later chapters: [1 x {len(vec['pooled'])}] and [{small} x {c}]",
+           font=note, fill=GRAY)
+    # payload
+    d.text((100, 320), "payload", font=f, fill=INK)
+    rows = [
+        ("page", pl["page"], ""),
+        ("image_key", f"'{pl['image_key']}'", "where the page image is stored"),
+        ("kind", f"'{pl['kind']}'", ""),
+        ("section", f"'{pl['section']}'", ""),
+        ("grid", str(pl["grid"]), "rows x columns of visual tokens\n(28 x 28 pixels, one vector each)"),
+        ("first_cell", pl["first_cell"], "where the visual tokens' vectors start"),
+        ("model", f"'{pl['model']}'", "the model that made the vectors"),
+        ("image_sha256", f"'{pl['image_sha256'][:12]}...'", "re-embed only changed pages"),
+    ]
+    y0, step = 330, 58
+    for i, (k, v, n) in enumerate(rows):
+        y = y0 + i * step
+        d.text((300, y), f"{k}:", font=m, fill=INK)
+        d.text((500, y), str(v), font=m, fill=INK)
+    d = highlight(img, [(292, y0 + 4 * step - 6, 1220, y0 + 5 * step + 34)])
+    for i, (k, v, n) in enumerate(rows):
+        if n:
+            y = y0 + i * step
+            tw = d.textlength(str(v), font=m)
+            d.multiline_text((max(500 + tw + 30, 880), y + 2), n, font=note, fill=GRAY, spacing=5)
+    arrow(d, 260, 790, 292, y0 + 5 * step - 10)
+    d.text((100, 800), "grid and first_cell let ask.py find which part of the page each visual token covers, to highlight the answer",
+           font=font(19), fill=RED)
+    img.save(out)
 
 
 def flow_ingest_user(out: Path) -> None:
@@ -1978,7 +2031,7 @@ FIGURES = [
     # the round trip
     ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
     ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("flow-answer", flow_answer),
-    ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini),
+    ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini), ("point", point_fig),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
     ("order", order_fig), ("prompt", prompt_fig), ("prompt-lines", prompt_lines_fig), ("prompt-ids", prompt_ids_fig),
