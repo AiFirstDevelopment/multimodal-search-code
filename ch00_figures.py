@@ -1,5 +1,5 @@
 """Draw chapter 0's figures after the batch section: image shapes and their grids, the resize around K7, the
-processor's text and its copies, how much each visual prompt prefix vector changes, a point and its image, MaxSim of the
+processor's text and its copies, how much each vector of the prompt's 11 text tokens changes, a point and its image, MaxSim of the
 question on page 200, and the search tool's result.
 
 uv run ch00_figures.py <out-dir>      (reads data/qdrant, so run uv run ingest.py first; loads ColQwen2 once)
@@ -142,8 +142,8 @@ def template(out: Path) -> None:
         return spans
 
     # Row 1: the text, the same for every image: 4 tokens, one <|image_pad|>, 7 tokens.
-    text(d, (20, 20), "visual prompt", 34)
-    text(d, (20, 60), "prefix,", 34)
+    d.text((20, 22), "visual_prompt", font=mono(30), fill=INK)
+    d.text((20, 58), "_prefix,", font=mono(30), fill=INK)
     text(d, (20, 100), "every image", 34)
     top = bar(45, [(170, TEXT_TOK, "4 tokens"), (300, CELL, "<|image_pad|>"), (170, TEXT_TOK, "7 tokens")])
     rows = [("page 200", 744, "24 × 31"), ("chart", 726, "33 × 22")]
@@ -162,7 +162,7 @@ def template(out: Path) -> None:
 
 
 def instruction_change(out: Path, vectors: dict) -> None:
-    """For each of the 11 visual prompt prefix positions, the largest difference in any of its 128 numbers across the images."""
+    """For each of the 11 text tokens of visual_prompt_prefix, the largest difference in any of its 128 numbers across the images."""
     names = ["<|im_start|>", "user", "line break", "<|vision_start|>",
              "<|vision_end|>", "Describe", " the", " image", ".", "<|im_end|>", "<|endoftext|>"]
     idx = [0, 1, 2, 3, -7, -6, -5, -4, -3, -2, -1]
@@ -191,7 +191,7 @@ def instruction_change(out: Path, vectors: dict) -> None:
         text(d, (bx + w + 14, y + 8), f"{v:.4f}", 32)
     d.line([(20, 100 + 4 * row + 12), (W - 20, 100 + 4 * row + 12)], fill=(180, 180, 180), width=2)
     img.save(out)
-    print("visual prompt prefix differences", [round(v, 4) for v in vals])
+    print("prompt text token differences", [round(v, 4) for v in vals])
 
 
 def point_figure(out: Path, payload: dict) -> None:

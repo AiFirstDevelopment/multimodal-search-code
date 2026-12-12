@@ -59,8 +59,8 @@ def batch_rows(out: Path) -> None:
         y += 22
     d.text((x1 + 25, 20), "mask", font=f, fill=INK)
     ky = H - 56
-    for j, (color, label) in enumerate([(TEXT_TOK, "visual prompt prefix"), (CELL, "one per visual token"), (PAD, "padding")]):
-        kx = 20 + j * 420
+    for j, (color, label) in enumerate([(TEXT_TOK, "text tokens of the prompt"), (CELL, "one per visual token"), (PAD, "padding")]):
+        kx = [20, 500, 900][j]
         d.rectangle([kx, ky, kx + 40, ky + 40], fill=color, outline=INK, width=2)
         d.text((kx + 55, ky + 2), label, font=fs, fill=INK)
     img.save(out)
@@ -371,7 +371,7 @@ def payload(out: Path, page: Path) -> None:
         tw = d.textlength(v, font=fs)
         d.text((bx + (100 - tw) / 2, y + 12), v, font=fs, fill=INK)
         d.text((bx + 110, y + 14), name, font=font(30), fill=INK)
-    for j, (color, lab) in enumerate([(TEXT_TOK, "visual prompt prefix"), (CELL, "one per visual token"), (PIX, "one row per patch")]):
+    for j, (color, lab) in enumerate([(TEXT_TOK, "text tokens of the prompt"), (CELL, "one per visual token"), (PIX, "one row per patch")]):
         kx, ky = (X0, H - 95) if j == 0 else (X0 + 450, H - 95) if j == 1 else (X0, H - 50)
         d.rectangle([kx, ky, kx + 36, ky + 36], fill=color, outline=INK, width=2)
         if "<|" in lab:

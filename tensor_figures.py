@@ -447,7 +447,7 @@ def frames(out: Path) -> None:
     for k in (1, 0):
         x, y = 350 + k * 80, 130 - k * 60
         d.rectangle([x, y, x + s, y + s], fill=LIGHT_BLUE, outline=INK, width=3)
-        text_c(d, x + s / 2 + (25 if k else 0), y + (25 if k else s / 2), f"frame {k}", font(28) if k else fs)
+        text_c(d, x + s / 2 + (25 if k else 0), y + (25 if k else s / 2), f"frame {k + 1}", font(28) if k else fs)
     text_c(d, 420, 120 + s + 35, "2 identical frames", fs)
     arrow(d, 600, 195, 710, 195)
     # one patch 2 frames deep
@@ -503,7 +503,10 @@ def real_grid(out: Path) -> None:
     d.rectangle([gx, gy, gx + 24 * s, gy + 31 * s], outline=INK, width=3)
     text_c(d, gx + 12 * s, gy + 31 * s + 30, "24 columns", fs)
     d.text((gx + 24 * s + 12, gy + 15 * s - 20), "31 rows", font=fs, fill=INK)
-    d.text((gx + 9 * s - 60, gy + 6 * s - 45), "grid[6, 9]", font=mono(26), fill=RED)
+    lx, ly = gx + 9 * s - 60, gy + 6 * s - 45
+    l, t, r, b = d.textbbox((lx, ly), "grid[6, 9]", font=mono(26))
+    d.rectangle([l - 6, t - 4, r + 6, b + 4], fill="white", outline=RED, width=2)
+    d.text((lx, ly), "grid[6, 9]", font=mono(26), fill=RED)
     tx = 720
     for k, line in enumerate(["each square: one vector", "of 128 numbers", "",
                               "grid[6, 9] is vector 157:", "157 - 4 = 153", "153 = 6 × 24 + 9", "",
@@ -996,7 +999,7 @@ def pixel_row(out: Path) -> None:
         x = 40 + i * w
         d.rectangle([x, 80, x + w, 170], fill=col, outline=INK, width=2)
         text_c(d, x + w / 2, 105, f"196 {name}", fs)
-        text_c(d, x + w / 2, 145, f"frame {i % 2}", fs)
+        text_c(d, x + w / 2, 145, f"frame {i % 2 + 1}", fs)
     arrow(d, 640, 190, 640, 280)
     d.text((670, 210), ".reshape(3, 2, 14, 14)", font=mono(32), fill=INK)
     # 3 colors x 2 frames of 14 x 14 squares
@@ -1010,7 +1013,7 @@ def pixel_row(out: Path) -> None:
                     d.rectangle([x0 + xx * s, y0 + yy * s, x0 + xx * s + s, y0 + yy * s + s], fill=col,
                                 outline=(250, 250, 250))
             d.rectangle([x0, y0, x0 + 14 * s, y0 + 14 * s], outline=INK, width=2)
-            text_c(d, x0 + 7 * s, y0 + 14 * s + 25, f"frame {t}", fs)
+            text_c(d, x0 + 7 * s, y0 + 14 * s + 25, f"frame {t + 1}", fs)
         text_c(d, 40 + i * 420 + 148, 300, name, fs)
     d.text((40, 560), "axis 0: color (3)   axis 1: frame (2)   axis 2: down (14)   axis 3: across (14)",
            font=font(32), fill=INK)
@@ -1149,8 +1152,8 @@ def block_axes(out: Path) -> None:
     double_arrow(d, x - 30, y - 20, x - 30 + 2 * dx, y - 20 + 2 * dy, A0)
     d.text((40, y - 150), "axis 0, size 2:", font=fs, fill=A0)
     d.text((40, y - 110), "which page?", font=fs, fill=A0)
-    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy - 20), "page 1 (behind)", font=fs, fill=TEXT_TOK)
-    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy + 20), "page 0 (front)", font=fs, fill=CELL)
+    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy - 20), "page 1 (behind)", font=fs, fill=(170, 95, 10))
+    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy + 20), "page 0 (front)", font=fs, fill=(40, 100, 200))
     # axis 1: down
     double_arrow(d, x - 30, y + 10, x - 30, y + 3 * c - 10, A1)
     d.text((40, y + 70), "axis 1, size 3:", font=fs, fill=A1)
