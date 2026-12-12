@@ -300,7 +300,6 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     shapes(out / "ch00-shapes.png")
     resize_k7(out / "ch00-resize-k7.png")
-    template(out / "ch00-template.png")
     tool_result(out / "ch00-tool-result.png")
 
     client = store.open_db()

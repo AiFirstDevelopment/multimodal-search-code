@@ -166,7 +166,7 @@ def tokens(out: Path) -> None:
 
 
 def mixed_input(out: Path, page: Path) -> None:
-    """One page's input: the words and markers as token ids, the image as pixel values, joined at the placeholders."""
+    """One page's input: the prompt's tokens as token ids, the image as pixel values, joined at the copies of <|image_pad|>."""
     W, H = 1300, 1080
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -204,7 +204,7 @@ def mixed_input(out: Path, page: Path) -> None:
     box(730, 335, 1060, 405, "744 vectors", CELL)
 
     # Middle: input_ids, with one placeholder per cell where the cell vectors go.
-    d.text((20, 440), "the words and markers: token ids (input_ids)", font=f, fill=INK)
+    d.text((20, 440), "the prompt's tokens: token ids (input_ids)", font=f, fill=INK)
     y = 510
     x = 20
     for text, color, w in [("<|im_start|>", SPECIAL, 220), ("user", ORDINARY, 90), ("⏎", ORDINARY, 50),
@@ -232,7 +232,7 @@ def mixed_input(out: Path, page: Path) -> None:
     # Bottom: what the model does with the two.
     y3 = y2 + 160
     d.text((20, y3), "inside the model", font=f, fill=INK)
-    d.text((20, y3 + 65), "1. each word or marker id is swapped for its token vector", font=fs, fill=INK)
+    d.text((20, y3 + 65), "1. each token id is swapped for its token vector", font=fs, fill=INK)
     d.text((20, y3 + 115), "2. each", font=fs, fill=INK)
     x = 20 + d.textlength("2. each ", font=fs)
     d.text((x, y3 + 118), "<|image_pad|>", font=mono, fill=INK)
@@ -241,7 +241,7 @@ def mixed_input(out: Path, page: Path) -> None:
     d.text((20, y3 + 165), "3. the 755 vectors, in this order, go to the language model", font=fs, fill=INK)
 
     ky = H - 56
-    for j, (color, label) in enumerate([(SPECIAL, "special token"), (ORDINARY, "ordinary text"),
+    for j, (color, label) in enumerate([(SPECIAL, "special token"), (ORDINARY, "text token"),
                                         (CELL, "image")]):
         kx = 20 + j * 420
         d.rectangle([kx, ky, kx + 40, ky + 40], fill=color, outline=INK, width=2)
@@ -386,7 +386,6 @@ def payload(out: Path, page: Path) -> None:
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
     out.mkdir(parents=True, exist_ok=True)
-    tokens(out / "ch00-tokens.png")
     payload_overview(out / "ch00-payload-overview.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
     payload(out / "ch00-payload.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
     mixed_input(out / "ch00-mixed-input.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
