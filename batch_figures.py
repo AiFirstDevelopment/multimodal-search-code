@@ -59,7 +59,7 @@ def batch_rows(out: Path) -> None:
         y += 22
     d.text((x1 + 25, 20), "mask", font=f, fill=INK)
     ky = H - 56
-    for j, (color, label) in enumerate([(TEXT_TOK, "added text"), (CELL, "one per cell"), (PAD, "padding")]):
+    for j, (color, label) in enumerate([(TEXT_TOK, "visual prompt prefix"), (CELL, "one per visual token"), (PAD, "padding")]):
         kx = 20 + j * 420
         d.rectangle([kx, ky, kx + 40, ky + 40], fill=color, outline=INK, width=2)
         d.text((kx + 55, ky + 2), label, font=fs, fill=INK)
@@ -88,8 +88,8 @@ def patch_row(out: Path) -> None:
             x, y = gx + cc * 2 * P, gy + cr * 2 * P
             d.rectangle([x, y, x + 2 * P, y + 2 * P], outline=(210, 30, 30), width=6)
     tx = gx + 6 * P + 40
-    for k, line in enumerate(["red square: one cell;", "its 4 patches are", "4 consecutive rows", "",
-                              "the next row of cells", "starts at row 96", "(24 cells × 4)"]):
+    for k, line in enumerate(["red square: one visual token;", "its 4 patches are", "4 consecutive rows", "",
+                              "the next row of visual", "tokens starts at row 96", "(24 visual tokens × 4)"]):
         d.text((tx, gy + 10 + k * 50), line, font=fs, fill=INK)
 
     # Bottom: one row, 1,176 numbers, in the order the processor writes them.
@@ -199,9 +199,9 @@ def mixed_input(out: Path, page: Path) -> None:
     arrow(210, 200, 290, 200)
     box(295, 140, 640, 260, "pixel_values\n2,976 rows of numbers", CELL)
     arrow(645, 200, 725, 200)
-    box(730, 140, 1060, 260, "image encoder", (230, 230, 230))
+    box(730, 140, 1060, 260, "vision encoder", (230, 230, 230))
     arrow(895, 265, 895, 330)
-    box(730, 335, 1060, 405, "744 cell vectors", CELL)
+    box(730, 335, 1060, 405, "744 vectors", CELL)
 
     # Middle: input_ids, with one placeholder per cell where the cell vectors go.
     d.text((20, 440), "the words and markers: token ids (input_ids)", font=f, fill=INK)
@@ -237,7 +237,7 @@ def mixed_input(out: Path, page: Path) -> None:
     x = 20 + d.textlength("2. each ", font=fs)
     d.text((x, y3 + 118), "<|image_pad|>", font=mono, fill=INK)
     x += d.textlength("<|image_pad|> ", font=mono)
-    d.text((x, y3 + 115), "is swapped for the next cell vector", font=fs, fill=INK)
+    d.text((x, y3 + 115), "is swapped for the next visual token's vector", font=fs, fill=INK)
     d.text((20, y3 + 165), "3. the 755 vectors, in this order, go to the language model", font=fs, fill=INK)
 
     ky = H - 56
@@ -371,7 +371,7 @@ def payload(out: Path, page: Path) -> None:
         tw = d.textlength(v, font=fs)
         d.text((bx + (100 - tw) / 2, y + 12), v, font=fs, fill=INK)
         d.text((bx + 110, y + 14), name, font=font(30), fill=INK)
-    for j, (color, lab) in enumerate([(TEXT_TOK, "text around the image"), (CELL, "<|image_pad|>: one per cell"), (PIX, "one row per patch")]):
+    for j, (color, lab) in enumerate([(TEXT_TOK, "visual prompt prefix"), (CELL, "one per visual token"), (PIX, "one row per patch")]):
         kx, ky = (X0, H - 95) if j == 0 else (X0 + 450, H - 95) if j == 1 else (X0, H - 50)
         d.rectangle([kx, ky, kx + 36, ky + 36], fill=color, outline=INK, width=2)
         if "<|" in lab:

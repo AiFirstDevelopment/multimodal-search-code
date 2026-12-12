@@ -1,5 +1,5 @@
 """Draw chapter 0's figures after the batch section: image shapes and their grids, the resize around K7, the
-processor's text and its copies, how much each instruction vector changes, a point and its image, MaxSim of the
+processor's text and its copies, how much each visual prompt prefix vector changes, a point and its image, MaxSim of the
 question on page 200, and the search tool's result.
 
 uv run ch00_figures.py <out-dir>      (reads data/qdrant, so run uv run ingest.py first; loads ColQwen2 once)
@@ -58,7 +58,7 @@ def grid(d, x, y, w, h, cols, rows, fill=(230, 60, 60), width=1):
 
 
 def shapes(out: Path) -> None:
-    """Three images of different shapes, each resized to whole cells: a different grid and token count each."""
+    """Three images of different shapes, each resized to whole visual tokens: a different grid and token count each."""
     items = [("page 200", "pages/n200.jpg", (1200, 1533), (672, 868), (24, 31)),
              ("chart", "other/chart.png", (1200, 800), (924, 616), (33, 22)),
              ("slide", "other/slide.png", (1280, 720), (1008, 560), (36, 20))]
@@ -78,7 +78,7 @@ def shapes(out: Path) -> None:
         text(d, (tx, y + 10), name, 40)
         text(d, (tx, y + 70), f"{orig[0]:,} × {orig[1]:,} pixels")
         text(d, (tx, y + 115), f"resized to {rw:,} × {rh:,}")
-        text(d, (tx, y + 160), f"{cols} × {rows} = {cols * rows} cells")
+        text(d, (tx, y + 160), f"{cols} × {rows} = {cols * rows} visual tokens")
         text(d, (tx, y + 205), f"{cols * rows + 11} tokens")
         y += h + 50
     img.save(out)
@@ -125,7 +125,7 @@ def resize_k7(out: Path) -> None:
 
 
 def template(out: Path) -> None:
-    """The processor's one text for every image, and the one <|image_pad|> replaced by one copy per cell."""
+    """The processor's one text for every image, and the one <|image_pad|> replaced by one copy per visual token."""
     W, H = 1300, 560
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -142,8 +142,9 @@ def template(out: Path) -> None:
         return spans
 
     # Row 1: the text, the same for every image: 4 tokens, one <|image_pad|>, 7 tokens.
-    text(d, (20, 40), "the processor's", 34)
-    text(d, (20, 80), "text, every image", 34)
+    text(d, (20, 20), "visual prompt", 34)
+    text(d, (20, 60), "prefix,", 34)
+    text(d, (20, 100), "every image", 34)
     top = bar(45, [(170, TEXT_TOK, "4 tokens"), (300, CELL, "<|image_pad|>"), (170, TEXT_TOK, "7 tokens")])
     rows = [("page 200", 744, "24 × 31"), ("chart", 726, "33 × 22")]
     y = 250
@@ -155,13 +156,13 @@ def template(out: Path) -> None:
             # The single <|image_pad|> above becomes the long run of copies below.
             d.line([(top[1][0], 115), (spans[1][0], y)], fill=INK, width=3)
             d.line([(top[1][1], 115), (spans[1][1], y)], fill=INK, width=3)
-        text(d, (x0, y + 85), f"{g} cells: {n} copies, {n + 11} tokens", 32)
+        text(d, (x0, y + 85), f"{g} visual tokens: {n} copies, {n + 11} tokens", 32)
         y += 170
     img.save(out)
 
 
 def instruction_change(out: Path, vectors: dict) -> None:
-    """For each of the 11 instruction positions, the largest difference in any of its 128 numbers across the images."""
+    """For each of the 11 visual prompt prefix positions, the largest difference in any of its 128 numbers across the images."""
     names = ["<|im_start|>", "user", "line break", "<|vision_start|>",
              "<|vision_end|>", "Describe", " the", " image", ".", "<|im_end|>", "<|endoftext|>"]
     idx = [0, 1, 2, 3, -7, -6, -5, -4, -3, -2, -1]
@@ -190,11 +191,11 @@ def instruction_change(out: Path, vectors: dict) -> None:
         text(d, (bx + w + 14, y + 8), f"{v:.4f}", 32)
     d.line([(20, 100 + 4 * row + 12), (W - 20, 100 + 4 * row + 12)], fill=(180, 180, 180), width=2)
     img.save(out)
-    print("instruction differences", [round(v, 4) for v in vals])
+    print("visual prompt prefix differences", [round(v, 4) for v in vals])
 
 
 def point_figure(out: Path, payload: dict) -> None:
-    """Point 200: its id, its vectors and its payload; the image key names the file in storage."""
+    """Point 200: its id, its vectors and its payload; the object key names the file in storage."""
     W, H = 1300, 720
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
@@ -243,7 +244,7 @@ def maxsim_figure(out: Path, sims: np.ndarray, tokens: list[str]) -> None:
     d = ImageDraw.Draw(img)
     text(d, (hx, 20), "page 200's 755 vectors", 34)
     text(d, (hx, 62), "0–3", 28)
-    text(d, (hx + 4 + 744 / 2, 62), "4–747: the cells", 28, anchor="ma")
+    text(d, (hx + 4 + 744 / 2, 62), "4–747: the visual tokens", 28, anchor="ma")
     text(d, (hx + hw, 62), "748–754", 28, anchor="ra")
     text(d, (vx, 62), "highest", 30)
     lo, hi = 0.0, 1.0

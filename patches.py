@@ -1,4 +1,4 @@
-"""Draw page 200 around K7 as the model sees it: 14-pixel patches and the cells they merge into.
+"""Draw page 200 around K7 as the model sees it: 14-pixel patches and the visual tokens they merge into.
 
 uv run patches.py out/patches-200.png
 """
@@ -8,7 +8,7 @@ import sys
 from PIL import Image, ImageDraw
 
 PATCH = 14          # pixels on a side, in the resized page
-MERGE = 2           # patches across and down in one cell
+MERGE = 2           # patches across and down in one visual token
 SIZE = (672, 868)   # page 200 resized by the processor
 CELL = PATCH * MERGE
 SCALE = 6           # enlargement for print
@@ -25,7 +25,7 @@ def main(out: str) -> None:
     x1, y1 = (COLS[-1] + 1) * CELL, (ROWS[-1] + 1) * CELL
     crop = page.crop((x0, y0, x1, y1)).resize(((x1 - x0) * SCALE, (y1 - y0) * SCALE), Image.LANCZOS)
 
-    # Fill the four patches of K7's cell, one tint each, over the page.
+    # Fill the four patches of K7's visual token, one tint each, over the page.
     tint = Image.new("RGBA", crop.size, (0, 0, 0, 0))
     td = ImageDraw.Draw(tint)
     r, c = K7

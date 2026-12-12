@@ -1,5 +1,5 @@
-"""Draw two figures for Appendix C: the two changed pages split.py embeds, and the 55 moves of page 200 with the ones
-where a cell edge cuts K7.
+"""Draw two figures for Appendix C: the two changed pages split.py embeds, and the 55 translations of page 200 with the
+ones where a visual-token boundary cuts K7.
 
 uv run appc_figures.py <out-dir>      (reads runs/appc-split-mps-1.txt; no model)
 """
@@ -55,7 +55,7 @@ def changed_pages(out: Path) -> None:
 
 
 def moves(out: Path) -> None:
-    """Each of the 55 moves as a dot, right along x and up along y, filled when a cell edge cuts K7."""
+    """Each of the 55 translations as a dot, right along x and up along y, filled when a visual-token boundary cuts K7."""
     rows = []
     for line in RUN.read_text().splitlines():
         m = re.match(r"\((\d+), (-?\d+)\)\s+\d+\s+(.+?)\s{2,}", line)
@@ -66,8 +66,8 @@ def moves(out: Path) -> None:
     W, H = 1000, 1000
     img = Image.new("RGB", (W, H), "white")
     d = ImageDraw.Draw(img)
-    ox, oy, step = 120, 880, 17               # origin of the plot; 17 px per pixel of move
-    # Axes, with ticks every 10 pixels of move.
+    ox, oy, step = 120, 880, 17               # origin of the plot; 17 px per pixel of translation
+    # Axes, with ticks every 10 pixels of translation.
     d.line([(ox, oy), (ox + 48 * step + 30, oy)], fill=INK, width=3)
     d.line([(ox, oy), (ox, oy - 48 * step - 30)], fill=INK, width=3)
     for v in range(0, 49, 10):
@@ -75,18 +75,18 @@ def moves(out: Path) -> None:
         d.text((ox + v * step, oy + 18), str(v), font=font(32), fill=INK, anchor="ma")
         d.line([(ox - 12, oy - v * step), (ox, oy - v * step)], fill=INK, width=3)
         d.text((ox - 20, oy - v * step), str(v), font=font(32), fill=INK, anchor="rm")
-    d.text((ox + 24 * step, oy + 70), "moved right, pixels", font=font(34), fill=INK, anchor="ma")
-    d.text((ox + 30, oy - 48 * step - 30), "moved up, pixels", font=font(34), fill=INK)
+    d.text((ox + 24 * step, oy + 70), "translated right, pixels", font=font(34), fill=INK, anchor="ma")
+    d.text((ox + 30, oy - 48 * step - 30), "translated up, pixels", font=font(34), fill=INK)
     r = 9
     for x, y, cut in rows:
         cx, cy = ox + x * step, oy - y * step
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=RED if cut else "white", outline=RED if cut else INK, width=3)
     # Key.
-    kx, ky = 640, 200
+    kx, ky = 520, 200
     d.ellipse([kx - r, ky - r, kx + r, ky + r], fill=RED, outline=RED, width=3)
-    d.text((kx + 25, ky), f"K7 cut: {sum(c for *_, c in rows)} moves", font=font(34), fill=INK, anchor="lm")
+    d.text((kx + 25, ky), f"K7 cut: {sum(c for *_, c in rows)} translations", font=font(34), fill=INK, anchor="lm")
     d.ellipse([kx - r, ky + 55 - r, kx + r, ky + 55 + r], fill="white", outline=INK, width=3)
-    d.text((kx + 25, ky + 55), f"K7 whole: {sum(not c for *_, c in rows)} moves", font=font(34), fill=INK, anchor="lm")
+    d.text((kx + 25, ky + 55), f"K7 whole: {sum(not c for *_, c in rows)} translations", font=font(34), fill=INK, anchor="lm")
     img.save(out)
 
 
