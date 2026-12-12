@@ -1693,7 +1693,237 @@ def to_device(out: Path) -> None:
     img.save(out)
 
 
+# The round trip, for the chapter's opening: ingestion, then a question to the answer. The last three read
+# out/answer_p200_zoom.png, which ask.py writes on the run in runs/ch10-ask-k7.txt.
+ZOOM = ROOT / "out/answer_p200_zoom.png"
+PROG = (235, 242, 255)
+GPU = (225, 245, 230)
+DB = (255, 240, 225)
+
+
+def box(d, b, fill, title, f=None, outline=INK, w=3, tpos="top"):
+    d.rounded_rectangle(b, 16, fill=fill, outline=outline, width=w)
+    f = f or font(28)
+    if tpos == "top":
+        d.text((b[0] + 18, b[1] + 12), title, font=f, fill=INK)
+    else:
+        text_c(d, (b[0] + b[2]) / 2, (b[1] + b[3]) / 2, title, f)
+
+
+def row(d, y, items, f):
+    xs = []
+    x = 60
+    for lab, col, w in items:
+        box(d, [x, y, x + w, y + 80], col, lab, f=f, tpos="mid")
+        xs.append((x, x + w))
+        x += w + 45
+    for (a0, a1_), (b0, b1) in zip(xs, xs[1:]):
+        arrow(d, a1_ + 6, y + 40, b0 - 6, y + 40)
+    return xs
+
+
+def chip(d, cx, cy, text):
+    """A Qdrant call, drawn on the edge of Qdrant's box."""
+    f = mono(22)
+    w = d.textlength(text, font=f) + 24
+    d.rectangle([cx - w / 2, cy - 20, cx + w / 2, cy + 20], fill=(255, 255, 255), outline=INK, width=2)
+    text_c(d, cx, cy, text, f)
+    return cx - w / 2, cy - 20, cx + w / 2, cy + 20
+
+
+def thumb(n, w=110):
+    from PIL import Image
+    im = Image.open(PAGE_DIR / f"n{n:03d}.jpg").convert("RGB")
+    return im.resize((w, int(im.height * w / im.width)))
+
+
+TERM = (30, 30, 34)
+TTXT = (230, 230, 230)
+TGRN = (140, 220, 140)
+
+
+def terminal(d, b, lines, f=None):
+    f = f or mono(20)
+    d.rounded_rectangle(b, 12, fill=TERM)
+    for i, c in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
+        d.ellipse([b[0] + 16 + i * 26, b[1] + 14, b[0] + 32 + i * 26, b[1] + 30], fill=c)
+    for i, (t, col) in enumerate(lines):
+        d.text((b[0] + 20, b[1] + 50 + i * 30), t, font=f, fill=col)
+
+
+
+def title(d, t, y=30):
+    s = 32
+    while d.textlength(t, font=font(s)) > 1200:
+        s -= 1
+    d.text((60, y), t, font=font(s), fill=INK)
+
+
+def stack(d, sx, sy, lines, w=250, h=80):
+    for k in (2, 1, 0):
+        d.rounded_rectangle([sx + k * 12, sy - k * 12, sx + w + k * 12, sy + h - k * 12], 14,
+                            fill=CELL, outline=INK, width=2)
+    n = len(lines)
+    for i, t in enumerate(lines):
+        text_c(d, sx + w / 2, sy + h / 2 + (i - (n - 1) / 2) * 30, t, font(22))
+
+
+STORED = ["one point per page:", "its vectors (755 on a", "handbook page) and", "its payload"]
+
+
+def flow_ingest_user(out: Path) -> None:
+    img, d = canvas(400)
+    title(d, "1. Ingestion: the user runs ingest.py once; it stores each page's vectors in Qdrant")
+    box(d, [60, 100, 560, 330], (255, 255, 255), "corpus/apollo-lm/pages/", f=mono(22))
+    x = 85
+    for n in (138, 184, 200, 201, 597):
+        t = thumb(n, 80)
+        img.paste(t, (x, 160))
+        text_c(d, x + 40, 290, f"n{n:03d}.jpg", font(18))
+        x += 92
+    terminal(d, [620, 100, 1260, 330], [("$ uv run ingest.py", TGRN),
+                                        ("model vidore/colqwen2-v1.0-hf on mps, loaded in 2.7 s", TTXT),
+                                        ("  pages 1-4 of 42  (10 s)", TTXT), ("  pages 5-8 of 42  (20 s)", TTXT),
+                                        ("  ...", TTXT)], f=mono(17))
+    arrow(d, 566, 215, 614, 215)
+    img.save(out)
+
+
+def flow_ingest(out: Path) -> None:
+    img, d = canvas(640)
+    title(d, "2. Ingestion: ingest.py embeds each page and upserts it into Qdrant")
+    f = font(24)
+    xs = row(d, 110, [("page 200", (255, 255, 255), 165), ("processor", PROG, 150), ("ColQwen2", GPU, 150),
+                      ("page 200's 755 vectors", CELL, 285)], f)
+    text_c(d, (xs[2][0] + xs[2][1]) / 2, 220, "on the Mac's GPU", font(22))
+    qx0, qy0, qx1, qy1 = 520, 300, 1260, 600
+    box(d, [qx0, qy0, qx1, qy1], DB, "Qdrant", f=font(26))
+    vx = (xs[3][0] + xs[3][1]) / 2
+    c = chip(d, vx, qy0, "upsert")
+    arrow(d, vx, 196, vx, c[1] - 4)
+    stack(d, 960, 420, STORED, w=250, h=140)
+    d.line([(vx, c[3] + 4), (vx, 490)], fill=INK, width=3)
+    arrow(d, vx, 490, 954, 490)
+    img.save(out)
+
+
+def flow_ask_user(out: Path) -> None:
+    img, d = canvas(230)
+    title(d, "3. Asking: the user asks a question")
+    terminal(d, [60, 100, 1260, 200], [("$ uv run ask.py \"Which relay handles a manual start of the descent engine?\"", TGRN)])
+    img.save(out)
+
+
+def flow_retrieve(out: Path) -> None:
+    img, d = canvas(800)
+    title(d, "4. Retrieval: the search tool runs for each query string Claude writes")
+    d.text((60, 90), "Claude writes, from the question:  search(query='descent engine manual start relay')",
+           font=mono(20), fill=INK)
+    f = font(24)
+    xs = row(d, 140, [("the query string", (255, 255, 255), 200), ("processor", PROG, 150), ("ColQwen2", GPU, 150),
+                      ("the query string's 18 vectors", SPECIAL, 340)], f)
+    text_c(d, (xs[2][0] + xs[2][1]) / 2, 250, "on the Mac's GPU", font(22))
+    qx0, qy0, qx1, qy1 = 520, 330, 1260, 760
+    box(d, [qx0, qy0, qx1, qy1], DB, "Qdrant", f=font(26))
+    vx = (xs[3][0] + xs[3][1]) / 2
+    c = chip(d, vx, qy0, "query_points")
+    arrow(d, vx, 226, vx, c[1] - 4)
+    cb = [vx - 120, 460, vx + 40, 540]
+    box(d, cb, (255, 255, 255), "MaxSim", f=f, tpos="mid")
+    arrow(d, vx - 40, c[3] + 4, vx - 40, cb[1] - 6)
+    stack(d, 980, 430, STORED, w=240, h=140)
+    arrow(d, 974, 500, cb[2] + 6, 500)
+    arrow(d, vx - 40, cb[3] + 6, vx - 40, 650)
+    d.line([(vx - 40, 650), (460, 650)], fill=INK, width=3)
+    arrow(d, 460, 650, 425, 650)
+    box(d, [60, 540, 420, 760], (255, 250, 200), "the 3 best pages, best first", f=font(22))
+    for i, t in enumerate(["page 597: 13.07", "page 200: 12.82", "page 184: 12.56"]):
+        d.text((90, 590 + i * 40), t, font=font(24), fill=INK)
+    img.save(out)
+
+
+def flow_pages(out: Path) -> None:
+    img, d = canvas(660)
+    title(d, "5. The search tool returns the 3 best page images to Claude")
+    f = font(24)
+    box(d, [60, 110, 330, 290], (255, 250, 200), "the 3 best", f=font(22))
+    for i, n in enumerate([597, 200, 184]):
+        d.text((90, 150 + i * 40), f"page {n}", font=f, fill=INK)
+    box(d, [390, 110, 820, 290], (255, 255, 255), "their object keys, from pages.json", f=font(22))
+    for i, n in enumerate([597, 200, 184]):
+        d.text((415, 150 + i * 40), f"pages/n{n:03d}.jpg", font=mono(22), fill=INK)
+    arrow(d, 336, 200, 384, 200)
+    box(d, [880, 110, 1240, 290], DB, "file storage", f=font(24))
+    text_c(d, 1060, 200, "the page images", font(22))
+    arrow(d, 826, 200, 874, 200)
+    arrow(d, 1060, 296, 1060, 360)
+    box(d, [560, 360, 1240, 620], (255, 255, 255), "the tool result", f=font(22))
+    x = 590
+    for n in (597, 200, 184):
+        t = thumb(n, 120)
+        d.text((x, 400), f"Page {n}:", font=font(20), fill=INK)
+        img.paste(t, (x + 90, 400))
+        x += 215
+    box(d, [60, 400, 440, 580], GPU, "Claude Sonnet 5.5", f=font(24))
+    for i, t in enumerate(["reads the page images,", "then searches again", "or answers"]):
+        d.text((84, 450 + i * 36), t, font=font(22), fill=INK)
+    arrow(d, 554, 490, 446, 490)
+    img.save(out)
+
+
+def flow_answer(out: Path) -> None:
+    from PIL import Image
+    img, d = canvas(740)
+    title(d, "6. Checking the answer, then the bounding box")
+    f = font(22)
+    box(d, [60, 100, 760, 320], GPU, "Claude's answer", f=font(24))
+    for i, t in enumerate(["The manual start of the descent engine is", "handled by relay K7. ... [p200]", "",
+                           "Look for: K7 MANUAL DES ENG START"]):
+        d.text((85, 148 + i * 38), t, font=f, fill=INK)
+    arrow(d, 410, 326, 410, 374)
+    box(d, [60, 380, 760, 480], (255, 255, 255), "", f=f)
+    text_c(d, 410, 412, "ask.py checks: every sentence cites a page", f)
+    text_c(d, 410, 446, "this run's tool calls returned", f)
+    arrow(d, 410, 486, 410, 534)
+    box(d, [60, 540, 760, 690], (255, 255, 255), "", f=f)
+    for i, t in enumerate(["ask.py: ColQwen2 matches the words after", "Look for: to part of page 200; one bounding", "box around that part"]):
+        text_c(d, 410, 576 + i * 38, t, f)
+    z = Image.open(ZOOM).convert("RGB").resize((330, 330))
+    img.paste(z, (880, 360))
+    d.rectangle([880, 360, 1210, 690], outline=INK, width=2)
+    arrow(d, 766, 615, 874, 615)
+    img.save(out)
+
+
+def flow_user_out(out: Path) -> None:
+    import textwrap
+    from PIL import Image
+    raw = open(ROOT / "runs/ch10-ask-k7.txt").read().splitlines()[4:14]
+    lines = []
+    for t in raw:
+        ind = len(t) - len(t.lstrip())
+        col = TGRN if t.startswith("The manual") else TTXT
+        if not t.strip():
+            lines.append(("", TTXT)); continue
+        for w in textwrap.wrap(t.strip(), 62 - ind):
+            lines.append((" " * ind + w, col))
+    h = 140 + len(lines) * 30
+    img, d = canvas(max(h + 40, 640))
+    title(d, "7. Back to the user: the answer and page 200 with its bounding box")
+    terminal(d, [60, 100, 880, 100 + 60 + len(lines) * 30], lines, f=mono(18))
+    z = Image.open(ZOOM).convert("RGB").resize((320, 320))
+    img.paste(z, (930, 100))
+    d.rectangle([930, 100, 1250, 420], outline=INK, width=2)
+    for i, t in enumerate(["out/answer_p200_zoom.png,", "which ask.py opens: page 200", "zoomed in on the bounding box"]):
+        text_c(d, 1090, 450 + i * 30, t, font(20))
+    img.save(out)
+
+
 FIGURES = [
+    # the round trip
+    ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
+    ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("flow-answer", flow_answer),
+    ("flow-user-out", flow_user_out),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
     ("order", order_fig), ("prompt", prompt_fig), ("prompt-lines", prompt_lines_fig), ("prompt-ids", prompt_ids_fig),
