@@ -1778,14 +1778,14 @@ TTXT = (230, 230, 230)
 TGRN = (140, 220, 140)
 
 
-def terminal(d, b, lines, f=None):
+def terminal(d, b, lines, f=None, step=None):
     f = f or mono(20)
-    d.rounded_rectangle(b, 12, fill=TERM)
+    step = step or int(f.size * 1.45)
+    d.rounded_rectangle(b, 14, fill=TERM)
     for i, c in enumerate([(255, 95, 86), (255, 189, 46), (39, 201, 63)]):
-        d.ellipse([b[0] + 16 + i * 26, b[1] + 14, b[0] + 32 + i * 26, b[1] + 30], fill=c)
+        d.ellipse([b[0] + 18 + i * 30, b[1] + 16, b[0] + 36 + i * 30, b[1] + 34], fill=c)
     for i, (t, col) in enumerate(lines):
-        d.text((b[0] + 20, b[1] + 50 + i * 30), t, font=f, fill=col)
-
+        d.text((b[0] + 24, b[1] + 56 + i * step), t, font=f, fill=col)
 
 
 def title(d, t, y=30):
@@ -1808,21 +1808,23 @@ STORED = ["one point per page:", "its vectors (755 on a", "handbook page) and", 
 
 
 def flow_ingest_user(out: Path) -> None:
-    img, d = canvas(400)
+    img, d = canvas(720)
     title(d, "1. Ingestion: the user runs ingest.py; it stores each page's vectors in Qdrant")
-    box(d, [60, 100, 560, 330], (255, 255, 255), "corpus/apollo-lm/pages/", f=mono(22))
-    x = 85
+    box(d, [60, 90, 1240, 330], (255, 255, 255), "corpus/apollo-lm/pages/", f=mono(28))
+    x = 110
     for n in (138, 184, 200, 201, 597):
-        t = thumb(n, 80)
-        img.paste(t, (x, 160))
-        text_c(d, x + 40, 290, f"n{n:03d}.jpg", font(18))
-        x += 92
-    terminal(d, [620, 100, 1260, 330], [("$ uv run ingest.py", TGRN),
-                                        ("model vidore/colqwen2-v1.0-hf on mps, loaded in 2.7 s", TTXT),
-                                        ("  pages 1-4 of 42  (10 s)", TTXT), ("  pages 5-8 of 42  (20 s)", TTXT),
-                                        ("  ...", TTXT)], f=mono(17))
-    arrow(d, 566, 215, 614, 215)
+        t = thumb(n, 110)
+        img.paste(t, (x, 140))
+        text_c(d, x + 55, 302, f"n{n:03d}.jpg", font(24))
+        x += 230
+    arrow(d, 650, 336, 650, 384)
+    f = mono(30)
+    terminal(d, [60, 390, 1240, 690], [("$ uv run ingest.py", TGRN),
+                                       ("model vidore/colqwen2-v1.0-hf on mps, loaded in 2.7 s", TTXT),
+                                       ("  pages 1-4 of 42  (10 s)", TTXT), ("  pages 5-8 of 42  (20 s)", TTXT),
+                                       ("  ...", TTXT)], f=f)
     img.save(out)
+
 
 
 def flow_ingest(out: Path) -> None:
@@ -1844,10 +1846,12 @@ def flow_ingest(out: Path) -> None:
 
 
 def flow_ask_user(out: Path) -> None:
-    img, d = canvas(230)
+    img, d = canvas(330)
     title(d, "3. Asking: the user asks a question")
-    terminal(d, [60, 100, 1260, 200], [("$ uv run ask.py \"Which relay handles a manual start of the descent engine?\"", TGRN)])
+    terminal(d, [60, 100, 1240, 290], [("$ uv run ask.py \"Which relay handles a manual", TGRN),
+                                       ("  start of the descent engine?\"", TGRN)], f=mono(30))
     img.save(out)
+
 
 
 def flow_retrieve(out: Path) -> None:
@@ -1943,15 +1947,18 @@ def flow_user_out(out: Path) -> None:
             lines.append(("", TTXT)); continue
         for w in textwrap.wrap(t.strip(), 62 - ind):
             lines.append((" " * ind + w, col))
-    h = 140 + len(lines) * 30
-    img, d = canvas(max(h + 40, 640))
+    f = mono(28)
+    step = int(f.size * 1.4)
+    th = 80 + len(lines) * step
+    img, d = canvas(100 + th + 30 + 420)
     title(d, "7. Back to the user: the answer, and page 200 with the answer highlighted")
-    terminal(d, [60, 100, 880, 100 + 60 + len(lines) * 30], lines, f=mono(18))
-    z = Image.open(ZOOM).convert("RGB").resize((320, 320))
-    img.paste(z, (930, 100))
-    d.rectangle([930, 100, 1250, 420], outline=INK, width=2)
-    for i, t in enumerate(["out/answer_p200_zoom.png,", "which ask.py opens: page 200", "zoomed in on the highlighted answer"]):
-        text_c(d, 1090, 450 + i * 30, t, font(20))
+    terminal(d, [60, 90, 1240, 90 + th], lines, f=f, step=step)
+    y = 90 + th + 30
+    z = Image.open(ZOOM).convert("RGB").resize((400, 400))
+    img.paste(z, (60, y))
+    d.rectangle([60, y, 460, y + 400], outline=INK, width=2)
+    for i, t in enumerate(["out/answer_p200_zoom.png, which ask.py opens:", "page 200, zoomed in on the highlighted answer"]):
+        d.text((500, y + 160 + i * 44), t, font=font(30), fill=INK)
     img.save(out)
 
 
