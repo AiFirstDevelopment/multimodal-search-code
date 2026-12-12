@@ -1152,8 +1152,8 @@ def block_axes(out: Path) -> None:
     double_arrow(d, x - 30, y - 20, x - 30 + 2 * dx, y - 20 + 2 * dy, A0)
     d.text((40, y - 150), "axis 0, size 2:", font=fs, fill=A0)
     d.text((40, y - 110), "which page?", font=fs, fill=A0)
-    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy - 20), "page 1 (behind)", font=fs, fill=(170, 95, 10))
-    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy + 20), "page 0 (front)", font=fs, fill=(40, 100, 200))
+    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy - 20), "page 1", font=fs, fill=(170, 95, 10))
+    d.text((x + 4 * c + 2 * dx + 20, y + 2 * dy + 20), "page 0", font=fs, fill=(40, 100, 200))
     # axis 1: down
     double_arrow(d, x - 30, y + 10, x - 30, y + 3 * c - 10, A1)
     d.text((40, y + 70), "axis 1, size 3:", font=fs, fill=A1)
@@ -1163,7 +1163,6 @@ def block_axes(out: Path) -> None:
     d.text((x - 10, y + 3 * c + 50), "axis 2, size 4: which element?", font=fs, fill=A2)
     shape_text(d, 40, 650, [("shape [", INK), ("2", A0), (", ", INK), ("3", A1), (", ", INK), ("4", A2), ("]", INK)],
                mono(44))
-    d.text((520, 660), "the elements: page 0 on the front face", font=fs, fill=INK)
     img.save(out)
 
 
