@@ -1693,6 +1693,42 @@ def to_device(out: Path) -> None:
     img.save(out)
 
 
+def maxsim_mini(out: Path) -> None:
+    """MaxSim at a glance: four of the question's tokens, each with its best-matching visual token on page 200, and
+    the 24 best matches adding up to the page's score."""
+    r, S = real(), sims200()
+    k = 0.55
+    s = 28 * k
+    W2 = 1240
+    img = Image.new("RGB", (W2, 590), "white")
+    px, py = 440, 50
+    pg = page200().resize((int(672 * k), int(868 * k)))
+    picks = [11, 6, 3, 10]                      # engine, manual, relay, descent: top to bottom on the page
+    boxes = []
+    for i in picks:
+        v = int(S[i].argmax()) - r.first
+        rr, cc = divmod(v, r.cols)
+        boxes.append((cc * s, rr * s, cc * s + s, rr * s + s))
+    highlight(pg, [(int(a) - 3, int(b) - 3, int(c) + 3, int(d_) + 3) for a, b, c, d_ in boxes])
+    img.paste(pg, (px, py))
+    d = ImageDraw.Draw(img)
+    d.rectangle([px, py, px + pg.width, py + pg.height], outline=INK, width=2)
+    text_c(d, px + pg.width / 2, py + pg.height + 25, "page 200", font(30))
+    f = font(36)
+    for n, (i, b) in enumerate(zip(picks, boxes)):
+        y = 90 + n * 100
+        word = r.tokens[i].strip()
+        d.text((40, y - 20), f"\u201c{word}\u201d", font=f, fill=INK)
+        d.text((235, y - 20), f"{S[i].max():.2f}", font=f, fill=INK)
+        arrow(d, 330, y, px + b[0] - 6, py + (b[1] + b[3]) / 2)
+    d.text((40, 10), "question token, best match", font=font(28), fill=GRAY)
+    total = S.max(1).sum()
+    note(d, 860, 150, ["the best matches", "of all 24 question", "tokens, added up:"], f=font(34), step=46)
+    d.text((860, 300), f"{total:.2f}", font=font(64), fill=INK)
+    d.text((860, 385), "page 200\u2019s score", font=font(34), fill=INK)
+    img.save(out)
+
+
 # The round trip, for the chapter's opening: ingestion, then a question to the answer. The last three read
 # out/answer_p200_zoom.png, which ask.py writes on the run in runs/ch10-ask-k7.txt.
 ZOOM = ROOT / "out/answer_p200_zoom.png"
@@ -1923,7 +1959,7 @@ FIGURES = [
     # the round trip
     ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
     ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("flow-answer", flow_answer),
-    ("flow-user-out", flow_user_out),
+    ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
     ("order", order_fig), ("prompt", prompt_fig), ("prompt-lines", prompt_lines_fig), ("prompt-ids", prompt_ids_fig),
