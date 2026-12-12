@@ -1809,7 +1809,7 @@ STORED = ["page tensor"]
 
 def flow_ingest_user(out: Path) -> None:
     img, d = canvas(720)
-    title(d, "1. Ingestion: the user runs ingest.py; it stores each page's vectors in Qdrant")
+    title(d, "1. Ingestion: the user runs ingest.py; it stores each page's tensor in Qdrant")
     box(d, [60, 90, 1240, 330], (255, 255, 255), "corpus/apollo-lm/pages/", f=mono(28))
     x = 110
     for n in (138, 184, 200, 201, 597):
