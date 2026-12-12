@@ -164,10 +164,95 @@ def tokens(out: Path) -> None:
     img.save(out)
 
 
+def mixed_input(out: Path, page: Path) -> None:
+    """One page's input: the words and markers as token ids, the image as pixel numbers, joined at the placeholders."""
+    W, H = 1300, 1080
+    img = Image.new("RGB", (W, H), "white")
+    d = ImageDraw.Draw(img)
+    f, fs = font(40), font(32)
+    mono = ImageFont.truetype("/System/Library/Fonts/Menlo.ttc", 28)
+
+    def box(x0, y0, x1, y1, text, color, fnt=fs):
+        d.rectangle([x0, y0, x1, y1], fill=color, outline=INK, width=2)
+        lines = text.split("\n")
+        for k, line in enumerate(lines):
+            w = d.textlength(line, font=fnt)
+            yy = (y0 + y1) / 2 - fnt.size * 0.6 + (k - (len(lines) - 1) / 2) * fnt.size * 1.2
+            d.text(((x0 + x1 - w) / 2, yy), line, font=fnt, fill=INK)
+
+    def arrow(x0, y0, x1, y1):
+        d.line([(x0, y0), (x1, y1)], fill=INK, width=3)
+        if x0 == x1:
+            s = 1 if y1 > y0 else -1
+            d.polygon([(x1 - 10, y1 - 16 * s), (x1 + 10, y1 - 16 * s), (x1, y1)], fill=INK)
+        else:
+            d.polygon([(x1 - 16, y1 - 10), (x1 - 16, y1 + 10), (x1, y1)], fill=INK)
+
+    # Top: the image's own path, as numbers.
+    d.text((20, 20), "the image: pixel numbers", font=f, fill=INK)
+    thumb = Image.open(page).convert("RGB")
+    thumb = thumb.resize((180, int(180 * thumb.height / thumb.width)))
+    img.paste(thumb, (20, 90))
+    d.rectangle([20, 90, 200, 90 + thumb.height], outline=INK, width=2)
+    d.text((20, 100 + thumb.height), "page 200", font=fs, fill=INK)
+    arrow(210, 200, 290, 200)
+    box(295, 140, 640, 260, "pixel_values\n2,976 rows of numbers", CELL)
+    arrow(645, 200, 725, 200)
+    box(730, 140, 1060, 260, "image encoder", (230, 230, 230))
+    arrow(895, 265, 895, 330)
+    box(730, 335, 1060, 405, "744 cell vectors", CELL)
+
+    # Middle: input_ids, with one placeholder per cell where the cell vectors go.
+    d.text((20, 440), "the words and markers: token ids (input_ids)", font=f, fill=INK)
+    y = 510
+    x = 20
+    for text, color, w in [("<|im_start|>", SPECIAL, 220), ("user", ORDINARY, 90), ("⏎", ORDINARY, 50),
+                           ("<|vision_start|>", SPECIAL, 290)]:
+        box(x, y, x + w, y + 70, text, color, mono)
+        x += w
+    bx0, bx1 = x, 1280
+    d.rectangle([bx0, y, bx1, y + 70], fill=CELL, outline=INK, width=2)
+    for k in range(1, 12):
+        xx = bx0 + k * (bx1 - bx0) / 12
+        d.line([(xx, y), (xx, y + 70)], fill=INK, width=1)
+    lw = d.textlength("<|image_pad|> × 744", font=mono)
+    d.rectangle([(bx0 + bx1 - lw) / 2 - 10, y + 15, (bx0 + bx1 + lw) / 2 + 10, y + 55], fill=CELL)
+    d.text(((bx0 + bx1 - lw) / 2, y + 18), "<|image_pad|> × 744", font=mono, fill=INK)
+    arrow(895, 410, 895, y - 4)
+    y2 = y + 110
+    x = 20
+    for text, color, w in [("<|vision_end|>", SPECIAL, 260), ("Describe", ORDINARY, 160), ("␣the", ORDINARY, 100),
+                           ("␣image", ORDINARY, 130), (".", ORDINARY, 45), ("<|im_end|>", SPECIAL, 200),
+                           ("<|endoftext|>", SPECIAL, 245)]:
+        box(x, y2, x + w, y2 + 70, text, color, mono)
+        x += w
+    d.text((20, y2 + 85), "one row of 755 ids, wrapped here to fit", font=fs, fill=INK)
+
+    # Bottom: what the model does with the two.
+    y3 = y2 + 160
+    d.text((20, y3), "inside the model", font=f, fill=INK)
+    d.text((20, y3 + 65), "1. each word or marker id is swapped for its token vector", font=fs, fill=INK)
+    d.text((20, y3 + 115), "2. each", font=fs, fill=INK)
+    x = 20 + d.textlength("2. each ", font=fs)
+    d.text((x, y3 + 118), "<|image_pad|>", font=mono, fill=INK)
+    x += d.textlength("<|image_pad|> ", font=mono)
+    d.text((x, y3 + 115), "is swapped for the next cell vector", font=fs, fill=INK)
+    d.text((20, y3 + 165), "3. the 755 vectors, in this order, go to the language model", font=fs, fill=INK)
+
+    ky = H - 56
+    for j, (color, label) in enumerate([(SPECIAL, "special token"), (ORDINARY, "ordinary text"),
+                                        (CELL, "image")]):
+        kx = 20 + j * 420
+        d.rectangle([kx, ky, kx + 40, ky + 40], fill=color, outline=INK, width=2)
+        d.text((kx + 55, ky + 2), label, font=fs, fill=INK)
+    img.save(out)
+
+
 if __name__ == "__main__":
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "out")
     out.mkdir(parents=True, exist_ok=True)
     tokens(out / "ch00-tokens.png")
+    mixed_input(out / "ch00-mixed-input.png", Path(__file__).parent / "corpus/apollo-lm/pages/n200.jpg")
     batch_rows(out / "ch00-batch-rows.png")
     patch_row(out / "ch00-patch-row.png")
     print(out)
