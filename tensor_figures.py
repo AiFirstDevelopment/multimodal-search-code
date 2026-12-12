@@ -1809,7 +1809,7 @@ STORED = ["one point per page:", "its vectors (755 on a", "handbook page) and", 
 
 def flow_ingest_user(out: Path) -> None:
     img, d = canvas(400)
-    title(d, "1. Ingestion: the user runs ingest.py once; it stores each page's vectors in Qdrant")
+    title(d, "1. Ingestion: the user runs ingest.py; it stores each page's vectors in Qdrant")
     box(d, [60, 100, 560, 330], (255, 255, 255), "corpus/apollo-lm/pages/", f=mono(22))
     x = 85
     for n in (138, 184, 200, 201, 597):
