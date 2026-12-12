@@ -1814,9 +1814,9 @@ def point_fig(out: Path) -> None:
     p = QdrantClient(os.environ.get("QDRANT_URL", "http://localhost:6333")).retrieve(
         "pages", [200], with_vectors=True)[0]
     pl, vec = p.payload, p.vector
-    img, d = canvas(860)
+    img, d = canvas(815)
     title(d, "One point in pages: page 200 as stored in Qdrant")
-    box(d, [60, 90, 1240, 830], DB, f"point {p.id}", f=font(28))
+    box(d, [60, 90, 1240, 785], DB, f"point {p.id}", f=font(28))
     f, m, note = font(24), mono(22), font(20)
     # id
     d.text((100, 150), "id", font=f, fill=INK)
@@ -1828,11 +1828,8 @@ def point_fig(out: Path) -> None:
     d.rounded_rectangle([300, 205, 580, 255], 8, fill=CELL, outline=INK, width=2)
     text_c(d, 440, 230, f"page tensor [{r} x {c}]", font(21))
     d.text((620, 218), "compared with the query's tensor", font=note, fill=GRAY)
-    small = len(vec["cells_small"])
-    d.text((300, 268), f"+ 2 smaller sets of vectors, used in later chapters: [1 x {len(vec['pooled'])}] and [{small} x {c}]",
-           font=note, fill=GRAY)
     # payload
-    d.text((100, 320), "payload", font=f, fill=INK)
+    d.text((100, 275), "payload", font=f, fill=INK)
     rows = [
         ("page", pl["page"], ""),
         ("image_key", f"'{pl['image_key']}'", "where the page image is stored"),
@@ -1843,7 +1840,7 @@ def point_fig(out: Path) -> None:
         ("model", f"'{pl['model']}'", "the model that made the vectors"),
         ("image_sha256", f"'{pl['image_sha256'][:12]}...'", "re-embed only changed pages"),
     ]
-    y0, step = 330, 58
+    y0, step = 285, 58
     for i, (k, v, n) in enumerate(rows):
         y = y0 + i * step
         d.text((300, y), f"{k}:", font=m, fill=INK)
@@ -1854,8 +1851,8 @@ def point_fig(out: Path) -> None:
             y = y0 + i * step
             tw = d.textlength(str(v), font=m)
             d.multiline_text((max(500 + tw + 30, 880), y + 2), n, font=note, fill=GRAY, spacing=5)
-    arrow(d, 260, 790, 292, y0 + 5 * step - 10)
-    d.text((100, 800), "grid and first_cell let ask.py find which part of the page each visual token covers, to highlight the answer",
+    arrow(d, 260, 745, 292, y0 + 5 * step - 10)
+    d.text((100, 755), "grid and first_cell let ask.py find which part of the page each visual token covers, to highlight the answer",
            font=font(19), fill=RED)
     img.save(out)
 
