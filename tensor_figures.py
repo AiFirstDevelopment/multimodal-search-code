@@ -1834,24 +1834,24 @@ def point_fig(out: Path) -> None:
         ("page", pl["page"], ""),
         ("image_key", f"'{pl['image_key']}'", "where the page image is stored"),
         ("kind", f"'{pl['kind']}'", ""),
+        ("document", f"'{pl['document']}'", ""),
         ("section", f"'{pl['section']}'", ""),
         ("grid", str(pl["grid"]), "rows x columns of visual tokens\n(28 x 28 pixels, one vector each)"),
         ("first_cell", pl["first_cell"], "where the visual tokens' vectors start"),
         ("model", f"'{pl['model']}'", "the model that made the vectors"),
-        ("image_sha256", f"'{pl['image_sha256'][:12]}...'", "re-embed only changed pages"),
     ]
     y0, step = 285, 58
     for i, (k, v, n) in enumerate(rows):
         y = y0 + i * step
         d.text((300, y), f"{k}:", font=m, fill=INK)
         d.text((500, y), str(v), font=m, fill=INK)
-    d = highlight(img, [(292, y0 + 4 * step - 6, 1220, y0 + 5 * step + 34)])
+    d = highlight(img, [(292, y0 + 5 * step - 6, 1220, y0 + 6 * step + 34)])
     for i, (k, v, n) in enumerate(rows):
         if n:
             y = y0 + i * step
             tw = d.textlength(str(v), font=m)
             d.multiline_text((max(500 + tw + 30, 880), y + 2), n, font=note, fill=GRAY, spacing=5)
-    arrow(d, 260, 745, 292, y0 + 5 * step - 10)
+    arrow(d, 260, 745, 292, y0 + 6 * step - 10)
     d.text((100, 755), "grid and first_cell let ask.py find which part of the page each visual token covers, to highlight the answer",
            font=font(19), fill=RED)
     img.save(out)
