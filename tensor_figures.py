@@ -2073,7 +2073,7 @@ def flow_answer(out: Path) -> None:
     arrow(d, ax, lf, 85 + d.textlength("Look for: K7 MANUAL DES ENG START", font=f) + 14, lf)
     arrow(d, 410, 326 + S, 410, 374 + S)
     box(d, [60, 380 + S, 760, 480 + S], (255, 255, 255), "", f=f)
-    text_c(d, 410, 412 + S, "ask.py checks: every sentence cites a page", f)
+    text_c(d, 410, 412 + S, "ask.py checks: every sentence cites a page number", f)
     text_c(d, 410, 446 + S, "this run's tool calls returned", f)
     arrow(d, 410, 486 + S, 410, 534 + S)
     box(d, [60, 540 + S, 760, 650 + S], (255, 255, 255), "", f=f)
