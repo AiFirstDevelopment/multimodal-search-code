@@ -10,6 +10,7 @@ class FakeEmbedder:
 
 def test_search_returns_page_images_in_rank_order_without_scores(monkeypatch):
     monkeypatch.setattr(page_tools.store, "search_cells", lambda client, v, k, f, t: [(200, 17.7), (201, 17.3)])
+    monkeypatch.setattr(page_tools.store, "image_key", lambda client, page: storage.key_for(page))
     shown = []
     tools = page_tools.PageTools(FakeEmbedder(), client=None, show=shown.append)
     content = tools.search("relay K7")
@@ -20,7 +21,8 @@ def test_search_returns_page_images_in_rank_order_without_scores(monkeypatch):
     assert tools.seen == {200, 201}
 
 
-def test_read_page_fetches_by_key_from_storage():
+def test_read_page_fetches_by_key_from_storage(monkeypatch):
+    monkeypatch.setattr(page_tools.store, "image_key", lambda client, page: storage.key_for(page))
     tools = page_tools.PageTools(FakeEmbedder(), client=None, show=lambda s: None)
     content = tools.read_page(201)
     assert content[1]["source"]["media_type"] == "image/jpeg"

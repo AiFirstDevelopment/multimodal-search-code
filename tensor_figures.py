@@ -1951,7 +1951,7 @@ def flow_pages(out: Path) -> None:
     box(d, [60, 110, 330, 290], (255, 250, 200), "the 3 best", f=font(22))
     for i, n in enumerate([597, 200, 184]):
         d.text((90, 150 + i * 40), f"page {n}", font=f, fill=INK)
-    box(d, [390, 110, 820, 290], (255, 255, 255), "their object keys, from pages.json", f=font(22))
+    box(d, [390, 110, 820, 290], (255, 255, 255), "their object keys, from their payloads", f=font(22))
     for i, n in enumerate([597, 200, 184]):
         d.text((415, 150 + i * 40), f"pages/n{n:03d}.jpg", font=mono(22), fill=INK)
     arrow(d, 336, 200, 384, 200)

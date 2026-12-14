@@ -68,13 +68,13 @@ class PageTools:
         for page, _ in hits:
             self.seen.add(page)
             content.append({"type": "text", "text": f"Page {page}:"})
-            content.append(image_block(storage.key_for(page)))
+            content.append(image_block(store.image_key(self.client, page)))
         return content or [{"type": "text", "text": "No pages matched."}]
 
     def read_page(self, page: int) -> list[dict]:
-        # Straight from storage by key; the vector database is not involved.
+        # The key from the page's payload, then the image straight from storage; no search.
         self.seen.add(page)
-        return [{"type": "text", "text": f"Page {page}:"}, image_block(storage.key_for(page))]
+        return [{"type": "text", "text": f"Page {page}:"}, image_block(store.image_key(self.client, page))]
 
     def handlers(self) -> dict:
         return {"search": self.search, "read_page": self.read_page}

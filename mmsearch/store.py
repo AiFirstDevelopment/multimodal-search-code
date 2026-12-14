@@ -108,6 +108,11 @@ def search_cells(client: QdrantClient, vectors, top_k=5, from_page=None, to_page
     return [(p.payload["page"], p.score) for p in res.points]
 
 
+def image_key(client: QdrantClient, page: int) -> str:
+    """The object key of a page's image, from the page's payload."""
+    return client.retrieve(COLLECTION, [page], with_payload=["image_key"])[0].payload["image_key"]
+
+
 def search_two_pass(client: QdrantClient, vectors, mean, top_k=5, first_pass=10):
     """A cheap first pass (one vector per page, cosine) keeps `first_pass` pages;
     an exact second pass (MaxSim over every vector) ranks only those."""
