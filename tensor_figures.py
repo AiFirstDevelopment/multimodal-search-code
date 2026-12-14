@@ -2207,7 +2207,7 @@ def card_check(out: Path) -> None:
 def card_sizes(out: Path) -> None:
     """RAG over text: one vector of 1,024 numbers per chunk; here: 755 vectors of 128 numbers per page, to scale."""
     W2 = 1240
-    img = Image.new("RGB", (W2, 500), "white")
+    img = Image.new("RGB", (W2, 590), "white")
     d = ImageDraw.Draw(img)
     f = font(26)
     u = 800 / 1024                                    # pixels per number
@@ -2221,20 +2221,36 @@ def card_sizes(out: Path) -> None:
     arrow(d, 310, 105, bx - 12, 105)
     d.rectangle([bx, 92, bx + 1024 * u, 118], fill=TEXT_TOK, outline=INK, width=2)
     d.text((bx, 128), "1 vector of 1,024 numbers", font=f, fill=INK)
-    # Multimodal search.
+    # Multimodal search: page 200 cut into its 31 x 24 visual tokens, each with a vector of its own.
     d.text((40, 200), "multimodal search", font=font(28), fill=INK)
-    k = 0.24
+    k = 0.34
+    c = 28 * k
+    px, py = 40, 245
     pg = page200().resize((int(672 * k), int(868 * k)))
-    img.paste(pg, (40, 245))
-    d.rectangle([40, 245, 40 + pg.width, 245 + pg.height], outline=INK, width=2)
-    text_c(d, 40 + pg.width / 2, 245 + pg.height + 14, "page 200", font(22))
-    arrow(d, 40 + pg.width + 12, 330, bx - 12, 330)
-    for i in range(6):
-        y = 245 + i * 22
-        d.rectangle([bx, y, bx + 128 * u, y + 16], fill=CELL, outline=INK, width=2)
-    vdots(d, bx + 64 * u, 245 + 6 * 22 + 14)
-    d.rectangle([bx, 245 + 6 * 22 + 34, bx + 128 * u, 245 + 6 * 22 + 50], fill=CELL, outline=INK, width=2)
-    note(d, bx + 128 * u + 30, 270, ["755 vectors of 128 numbers each:", "96,640 numbers for one page"], f=f, step=36)
+    picks = [(3, 21), (6, 9), (20, 4)]                # three visual tokens, K7's in the middle
+    highlight(pg, [(int(cc * c), int(rr * c), int(cc * c + c), int(rr * c + c)) for rr, cc in picks])
+    img.paste(pg, (px, py))
+    for i in range(25):
+        d.line([(px + i * c, py), (px + i * c, py + 31 * c)], fill=(235, 120, 120), width=1)
+    for i in range(32):
+        d.line([(px, py + i * c), (px + 24 * c, py + i * c)], fill=(235, 120, 120), width=1)
+    d.rectangle([px, py, px + pg.width, py + pg.height], outline=INK, width=2)
+    d.text((px, py + pg.height + 6), "page 200: 31 rows \u00d7 24 visual tokens", font=font(22), fill=INK)
+    for rr, cc in picks:
+        d.rectangle([px + cc * c, py + rr * c, px + cc * c + c, py + rr * c + c], outline=RED, width=3)
+    by = 250
+    for i, (rr, cc) in enumerate(picks):
+        y = py + rr * c + c / 2 - 10
+        d.rectangle([bx, y, bx + 128 * u, y + 20], fill=CELL, outline=INK, width=2)
+        d.line([(px + cc * c + c / 2, py + rr * c + c / 2), (bx - 4, y + 10)], fill=INK, width=2)
+        d.ellipse([px + cc * c + c / 2 - 3, py + rr * c + c / 2 - 3, px + cc * c + c / 2 + 3, py + rr * c + c / 2 + 3], fill=INK)
+    for y in (py + 9.5 * c, py + 15 * c):
+        vdots(d, bx + 64 * u, y)
+    vdots(d, bx + 64 * u, py + 23.5 * c)
+    d.rectangle([bx, py + 26 * c, bx + 128 * u, py + 26 * c + 20], fill=CELL, outline=INK, width=2)
+    note(d, bx + 128 * u + 30, by, ["each visual token gets its own vector", "of 128 numbers: 744 visual tokens,",
+                                    "plus 11 tokens the model adds,", "755 vectors, 96,640 numbers for one page"],
+         f=f, step=36)
     img.save(out)
 
 
