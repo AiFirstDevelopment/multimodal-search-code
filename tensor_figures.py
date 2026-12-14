@@ -2113,10 +2113,101 @@ def flow_user_out(out: Path) -> None:
     img.save(out)
 
 
+# ---- The opening card: the whole book on one page ----
+
+def card_vectors(out: Path) -> None:
+    """A visual token of page 200 and a token of the question, each turned into a vector of 128 numbers."""
+    r = real()
+    W2 = 1240
+    img = Image.new("RGB", (W2, 670), "white")
+    d = ImageDraw.Draw(img)
+    k = 0.42
+    s = 28 * k
+    px, py = 40, 60
+    pg = page200().resize((int(672 * k), int(868 * k)))
+    x0, y0 = 9 * 28, 6 * 28                                  # K7's visual token: row 6, column 9
+    bx = (9 * s, 6 * s, 10 * s, 7 * s)
+    highlight(pg, [(int(bx[0]) - 2, int(bx[1]) - 2, int(bx[2]) + 2, int(bx[3]) + 2)])
+    img.paste(pg, (px, py))
+    d.rectangle([px, py, px + pg.width, py + pg.height], outline=INK, width=2)
+    text_c(d, px + pg.width / 2, py + pg.height + 22, "page 200", font(26))
+    # The visual token, enlarged, its 4 image patches marked.
+    z = 6
+    tx, ty = 400, 70
+    img.paste(page200().crop((x0, y0, x0 + 28, y0 + 28)).resize((28 * z, 28 * z), Image.NEAREST), (tx, ty))
+    d.line([(tx + 14 * z, ty), (tx + 14 * z, ty + 28 * z)], fill=BLUE, width=3)
+    d.line([(tx, ty + 14 * z), (tx + 28 * z, ty + 14 * z)], fill=BLUE, width=3)
+    d.rectangle([tx, ty, tx + 28 * z, ty + 28 * z], outline=RED, width=4)
+    d.line([(px + bx[2], py + bx[1]), (tx, ty)], fill=RED, width=1)
+    d.line([(px + bx[2], py + bx[3]), (tx, ty + 28 * z)], fill=RED, width=1)
+    note(d, tx - 10, ty + 28 * z + 12, ["one visual token:", "4 image patches,", "28 \u00d7 28 pixels"], f=font(24), step=30)
+    f = mono(24)
+    def vec(y, v):
+        t = f"[{v[0]:.3f}, {v[1]:.3f}, {v[2]:.3f}, \u2026, {v[127]:.3f}]"
+        d.text((700, y), t, font=f, fill=INK)
+        d.text((700, y + 40), "a vector of 128 numbers", font=font(24), fill=GRAY)
+    arrow(d, tx + 28 * z + 20, ty + 14 * z, 690, ty + 14 * z)
+    vec(ty + 14 * z - 16, r.pages[0, r.k7])
+    # A token of the question.
+    qy = 580
+    d.text((40, qy - 85), "the question: \u201cWhich relay handles a manual start of the descent engine?\u201d",
+           font=font(26), fill=INK)
+    i = [n for n, t in enumerate(r.tokens) if t.strip() == "relay"][0]
+    w = d.textlength("\u201crelay\u201d", font=font(30)) + 30
+    d.rounded_rectangle([400, qy - 25, 400 + w, qy + 25], 10, fill=LIGHT_ORANGE, outline=INK, width=2)
+    text_c(d, 400 + w / 2, qy, "\u201crelay\u201d", font(30))
+    d.text((400, qy + 35), "one token of the question", font=font(24), fill=GRAY)
+    arrow(d, 400 + w + 20, qy, 690, qy)
+    vec(qy - 16, r.query[i])
+    img.save(out)
+
+
+def card_agent(out: Path) -> None:
+    """The agent: the language model writes a query, the search tool returns page images, the model answers."""
+    W2 = 1240
+    img = Image.new("RGB", (W2, 330), "white")
+    d = ImageDraw.Draw(img)
+    f = font(26)
+    box(d, [30, 110, 230, 210], (255, 255, 255), "the question", f=f, tpos="mid")
+    box(d, [330, 90, 590, 230], GPU, "language model", f=font(28), tpos="mid")
+    box(d, [930, 90, 1210, 230], PROG, "search tool", f=font(28), tpos="mid")
+    arrow(d, 236, 160, 324, 160)
+    arrow(d, 596, 120, 924, 120)
+    text_c(d, 760, 95, "1. a query", f)
+    arrow(d, 924, 200, 596, 200)
+    text_c(d, 760, 228, "2. the best page images", f)
+    arrow(d, 460, 236, 460, 280)
+    text_c(d, 475, 305, "3. the answer, from the page images: \u2026 relay K7. [p200]", f)
+    img.save(out)
+
+
+def card_check(out: Path) -> None:
+    """The check: the page the answer names was returned by the search tool; then the answer highlighted on it."""
+    from PIL import Image as I
+    W2 = 1240
+    img = I.new("RGB", (W2, 420), "white")
+    d = ImageDraw.Draw(img)
+    f = font(26)
+    box(d, [30, 40, 600, 190], GPU, "the answer", f=font(26))
+    d.text((50, 88), "\u2026 handled by relay K7. [p200]", font=f, fill=INK)
+    d.text((50, 130), "Look for: K7 MANUAL DES ENG START", font=f, fill=INK)
+    box(d, [30, 240, 600, 380], (255, 255, 255), "code checks", f=font(26))
+    d.text((50, 288), "[p200]: was page 200 returned by", font=f, fill=INK)
+    d.text((50, 326), "the search tool?  yes, passed", font=f, fill=INK)
+    arrow(d, 315, 196, 315, 234)
+    z = I.open(ZOOM).convert("RGB").resize((340, 340))
+    img.paste(z, (860, 40))
+    d.rectangle([860, 40, 1200, 380], outline=INK, width=2)
+    arrow(d, 606, 310, 850, 250)
+    text_c(d, 1030, 402, "page 200, the answer in a red box", font(24))
+    img.save(out)
+
+
 FIGURES = [
     # the round trip
     ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
-    ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("agent-loop", agent_loop), ("flow-answer", flow_answer),
+    ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("agent-loop", agent_loop), ("flow-answer", flow_answer), ("card-vectors", card_vectors), ("card-agent", card_agent),
+    ("card-check", card_check),
     ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini), ("point", point_fig),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
