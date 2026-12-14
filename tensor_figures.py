@@ -2039,25 +2039,50 @@ def agent_loop(out: Path) -> None:
 
 def flow_answer(out: Path) -> None:
     from PIL import Image
-    img, d = canvas(740)
+    S = 220                                   # the prompt box above Claude's answer
+    img, d = canvas(740 + S)
     title(d, "6. Checking the answer, then highlighting it on the page")
     f = font(22)
-    box(d, [60, 100, 760, 320], GPU, "Claude's answer", f=font(24))
+    hl = (255, 236, 110)
+    box(d, [60, 95, 1240, 95 + 190], (255, 255, 255), "From ask.py's system prompt", f=font(24))
+    fm = mono(20)
+    plines = ["... Answer only from what you can see on the pages, and end each sentence",
+              "with the page it came from, like [p200]. Then add one last line, 'Look for: '",
+              "followed by the words printed on the page where the answer is shown, exactly",
+              "as printed, including the part's label or number if it has one."]
+    start = plines[1].index("Then")
+    for i, t in enumerate(plines):
+        y = 145 + i * 32
+        x = 85
+        if i == 1:
+            x0 = x + d.textlength(t[:start], font=fm)
+            d.rectangle([x0 - 3, y - 3, x + d.textlength(t, font=fm) + 3, y + 26], fill=hl)
+        elif i >= 2:
+            d.rectangle([x - 3, y - 3, x + d.textlength(t, font=fm) + 3, y + 26], fill=hl)
+        d.text((x, y), t, font=fm, fill=INK)
+    box(d, [60, 100 + S, 760, 320 + S], GPU, "Claude's answer", f=font(24))
     for i, t in enumerate(["The manual start of the descent engine is", "handled by relay K7. ... [p200]", "",
                            "Look for: K7 MANUAL DES ENG START"]):
-        d.text((85, 148 + i * 38), t, font=f, fill=INK)
-    arrow(d, 410, 326, 410, 374)
-    box(d, [60, 380, 760, 480], (255, 255, 255), "", f=f)
-    text_c(d, 410, 412, "ask.py checks: every sentence cites a page", f)
-    text_c(d, 410, 446, "this run's tool calls returned", f)
-    arrow(d, 410, 486, 410, 534)
-    box(d, [60, 540, 760, 650], (255, 255, 255), "", f=f)
+        y = 148 + S + i * 38
+        if t.startswith("Look for"):
+            d.rectangle([80, y - 4, 85 + d.textlength(t, font=f) + 6, y + 30], fill=hl)
+        d.text((85, y), t, font=f, fill=INK)
+    lf = 148 + S + 3 * 38 + 13
+    ax = 1000
+    d.line([(ax, 95 + 190 + 4), (ax, lf)], fill=INK, width=3)
+    arrow(d, ax, lf, 85 + d.textlength("Look for: K7 MANUAL DES ENG START", font=f) + 14, lf)
+    arrow(d, 410, 326 + S, 410, 374 + S)
+    box(d, [60, 380 + S, 760, 480 + S], (255, 255, 255), "", f=f)
+    text_c(d, 410, 412 + S, "ask.py checks: every sentence cites a page", f)
+    text_c(d, 410, 446 + S, "this run's tool calls returned", f)
+    arrow(d, 410, 486 + S, 410, 534 + S)
+    box(d, [60, 540 + S, 760, 650 + S], (255, 255, 255), "", f=f)
     for i, t in enumerate(["ask.py highlights the answer on page 200:", "the words after Look for:"]):
-        text_c(d, 410, 576 + i * 38, t, f)
+        text_c(d, 410, 576 + S + i * 38, t, f)
     z = Image.open(ZOOM).convert("RGB").resize((330, 330))
-    img.paste(z, (880, 360))
-    d.rectangle([880, 360, 1210, 690], outline=INK, width=2)
-    arrow(d, 766, 595, 874, 595)
+    img.paste(z, (880, 360 + S))
+    d.rectangle([880, 360 + S, 1210, 690 + S], outline=INK, width=2)
+    arrow(d, 766, 595 + S, 874, 595 + S)
     img.save(out)
 
 
