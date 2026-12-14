@@ -2203,11 +2203,46 @@ def card_check(out: Path) -> None:
     img.save(out)
 
 
+
+def card_sizes(out: Path) -> None:
+    """RAG over text: one vector of 1,024 numbers per chunk; here: 755 vectors of 128 numbers per page, to scale."""
+    W2 = 1240
+    img = Image.new("RGB", (W2, 500), "white")
+    d = ImageDraw.Draw(img)
+    f = font(26)
+    u = 800 / 1024                                    # pixels per number
+    bx = 380
+    # RAG over text.
+    d.text((40, 20), "RAG over text", font=font(28), fill=INK)
+    d.rounded_rectangle([40, 65, 300, 145], 8, fill=(255, 255, 255), outline=INK, width=2)
+    for i in range(4):
+        d.line([(55, 82 + i * 16), (285 - (40 if i == 3 else 0), 82 + i * 16)], fill=GRAY, width=3)
+    d.text((40, 152), "one chunk of text", font=font(22), fill=GRAY)
+    arrow(d, 310, 105, bx - 12, 105)
+    d.rectangle([bx, 92, bx + 1024 * u, 118], fill=TEXT_TOK, outline=INK, width=2)
+    d.text((bx, 128), "1 vector of 1,024 numbers", font=f, fill=INK)
+    # Multimodal search.
+    d.text((40, 200), "multimodal search", font=font(28), fill=INK)
+    k = 0.24
+    pg = page200().resize((int(672 * k), int(868 * k)))
+    img.paste(pg, (40, 245))
+    d.rectangle([40, 245, 40 + pg.width, 245 + pg.height], outline=INK, width=2)
+    text_c(d, 40 + pg.width / 2, 245 + pg.height + 14, "page 200", font(22))
+    arrow(d, 40 + pg.width + 12, 330, bx - 12, 330)
+    for i in range(6):
+        y = 245 + i * 22
+        d.rectangle([bx, y, bx + 128 * u, y + 16], fill=CELL, outline=INK, width=2)
+    vdots(d, bx + 64 * u, 245 + 6 * 22 + 14)
+    d.rectangle([bx, 245 + 6 * 22 + 34, bx + 128 * u, 245 + 6 * 22 + 50], fill=CELL, outline=INK, width=2)
+    note(d, bx + 128 * u + 30, 270, ["755 vectors of 128 numbers each:", "96,640 numbers for one page"], f=f, step=36)
+    img.save(out)
+
+
 FIGURES = [
     # the round trip
     ("flow-ingest-user", flow_ingest_user), ("flow-ingest", flow_ingest), ("flow-ask-user", flow_ask_user),
     ("flow-retrieve", flow_retrieve), ("flow-pages", flow_pages), ("agent-loop", agent_loop), ("flow-answer", flow_answer), ("card-vectors", card_vectors), ("card-agent", card_agent),
-    ("card-check", card_check),
+    ("card-check", card_check), ("card-sizes", card_sizes),
     ("flow-user-out", flow_user_out), ("maxsim-mini", maxsim_mini), ("point", point_fig),
     # the opening: from page 200 and the question to the tensors
     ("read", read_fig), ("patches", patches_fig), ("merge", merge_fig), ("visual-tokens", visual_tokens_fig),
